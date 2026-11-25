@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="CropManagement.BLL/CropManagement.BLL.csproj" />
+  <Project Path="CropManagement.DAL/CropManagement.DAL.csproj" />
+  <Project Path="CropManagement.PL/CropManagement.PL.csproj" />
+</Solution>

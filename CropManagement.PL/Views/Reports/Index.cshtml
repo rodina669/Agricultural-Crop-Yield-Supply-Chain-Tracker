@@ -1,0 +1,103 @@
+@model CropManagement.PL.ViewModels.FarmReportViewModel
+@{
+    ViewData["Title"] = "Annual Productivity Report";
+}
+
+<h2 class="mb-3">Annual Productivity Report</h2>
+
+<form method="get" class="row g-2 align-items-end mb-4">
+    <div class="col-md-4">
+        <label class="form-label" for="farmId">Farm</label>
+        <select class="form-select" id="farmId" name="farmId">
+            <option value="">All farms</option>
+            @foreach (var f in Model.Farms)
+            {
+                <option value="@f.Value" selected="@(Model.FarmId.ToString() == f.Value)">@f.Text</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="year">Year</label>
+        <input class="form-control" type="number" id="year" name="year" value="@Model.Year" min="1900" max="2100" />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-success w-100">Show</button>
+    </div>
+</form>
+
+<h4>Harvested quantity per crop type (@Model.Year)</h4>
+<p class="text-muted">Area used for productivity: @Model.Area.ToString("N2") feddan</p>
+@if (!Model.CropTotals.Any())
+{
+    <div class="alert alert-secondary">No harvest data for this selection.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Crop</th><th>Total quantity</th><th>Unit</th><th>Productivity per feddan</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.CropTotals)
+            {
+                <tr>
+                    <td>@r.CropType</td>
+                    <td>@r.TotalQuantity.ToString("N2")</td>
+                    <td>@r.Unit</td>
+                    <td>@(r.PerArea.HasValue ? r.PerArea.Value.ToString("N2") : "N/A")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h4 class="mt-4">Distribution breakdown (@Model.Year)</h4>
+@if (!Model.DistributionBreakdown.Any())
+{
+    <div class="alert alert-secondary">No distributions for this selection.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Distributor</th><th>Type</th><th>Quantity</th><th>Unit</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.DistributionBreakdown)
+            {
+                <tr>
+                    <td>@r.DistributorName</td>
+                    <td>@r.Type</td>
+                    <td>@r.Quantity.ToString("N2")</td>
+                    <td>@r.Unit</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h4 class="mt-4">Crops in progress</h4>
+@if (!Model.CropsInProgress.Any())
+{
+    <div class="alert alert-secondary">No crops in progress.</div>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Farm</th><th>Crop</th><th>Stage</th><th>Planted</th><th>Expected harvest</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.CropsInProgress)
+            {
+                <tr>
+                    <td>@r.FarmName</td>
+                    <td>@r.CropType</td>
+                    <td>@r.Stage</td>
+                    <td>@r.PlantingDate.ToString("yyyy-MM-dd")</td>
+                    <td>@r.ExpectedHarvestDate.ToString("yyyy-MM-dd")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

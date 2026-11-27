@@ -7,6 +7,16 @@ namespace CropManagement.DAL.Entities
 {
     public class Crop : AdminConfiguration, IValidatableObject
     {
+        public Crop() { }
+
+        public Crop(CropType cropType, DateTime plantingDate, DateTime expectedHarvestDate, GrowthStage growthStage)
+        {
+            CropType = cropType;
+            PlantingDate = plantingDate;
+            ExpectedHarvestDate = expectedHarvestDate;
+            GrowthStage = growthStage;
+        }
+
         [Key]
         public int ID { get; set; }
 

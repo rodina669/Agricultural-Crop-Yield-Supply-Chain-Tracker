@@ -1,0 +1,48 @@
+﻿@model CropManagement.BLL.ModelVM.HarvestRecordVM.EditHarvestRecordVM
+
+@{
+    ViewData["Title"] = "Edit Harvest Record";
+}
+
+<div class="container mt-4">
+    <h2>Edit Harvest Record</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Edit" asp-route-id="@ViewBag.HarvestRecordId" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" asp-for="ID" />
+
+                <div class="mb-3">
+                    <label asp-for="HarvestDate" class="form-label">Harvest Date</label>
+                    <input asp-for="HarvestDate" type="date" class="form-control" />
+                    <span asp-validation-for="HarvestDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Quantity" class="form-label">Quantity</label>
+                    <input asp-for="Quantity" type="number" step="0.01" class="form-control" />
+                    <span asp-validation-for="Quantity" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Unit" class="form-label">Unit</label>
+                    <input asp-for="Unit" class="form-control" />
+                    <span asp-validation-for="Unit" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CropId" class="form-label">Crop</label>
+                    <select asp-for="CropId" asp-items="ViewBag.Crops" class="form-select">
+                        <option value="">-- Select Crop --</option>
+                    </select>
+                    <span asp-validation-for="CropId" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-warning">Update</button>
+                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            </form>
+        </div>
+    </div>
+</div>

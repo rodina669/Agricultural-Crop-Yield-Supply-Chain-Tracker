@@ -1,0 +1,31 @@
+
+@model DeleteCropVM
+
+<form asp-controller="Crop" asp-action="SaveDelet" asp-route-id="@ViewBag.CropId" method="post">
+    <div class="form-group">
+        <label for="exampleInputCropType">CropType</label>
+        <input type="text" asp-for="CropType" class="form-control" id="exampleInputCropType" readonly>
+        <span asp-validation-for="CropType" class="text-danger" role="alert"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="exampleInputPlantingDate">PlantingDate</label>
+        <input type="date" asp-for="PlantingDate" class="form-control" id="exampleInputPlantingDate" readonly>
+        <span asp-validation-for="PlantingDate" class="text-danger" role="alert"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="exampleInputExpectedHarvestDate">ExpectedHarvestDate</label>
+        <input type="date" asp-for="ExpectedHarvestDate" class="form-control" id="exampleInputExpectedHarvestDate" readonly>
+        <span asp-validation-for="ExpectedHarvestDate" class="text-danger" role="alert"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="exampleInputGrowthStage">GrowthStage</label>
+        <input type="text" asp-for="GrowthStage" class="form-control" id="exampleInputGrowthStage" readonly>
+        <span asp-validation-for="GrowthStage" class="text-danger" role="alert"></span>
+    </div>
+
+    <button type="submit" class="text-bg-dark mt-3">Delete</button>
+    <div asp-validation-summary="All" class="text-danger"></div>
+</form>

@@ -1,0 +1,39 @@
+@model CropManagement.BLL.ModelVM.CareOperationVM.DetailsCareOperationVM
+
+@{
+    ViewData["Title"] = "Care Operation Details";
+}
+
+<div class="container mt-4">
+    <h2>Care Operation Details</h2>
+    <hr />
+
+    <div class="card col-md-6">
+        <div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-sm-4">ID</dt>
+                <dd class="col-sm-8">@Model.ID</dd>
+
+                <dt class="col-sm-4">Operation Type</dt>
+                <dd class="col-sm-8">@Model.Type</dd>
+
+                <dt class="col-sm-4">Date</dt>
+                <dd class="col-sm-8">@Model.Date.ToString("yyyy-MM-dd")</dd>
+
+                <dt class="col-sm-4">Crop</dt>
+                <dd class="col-sm-8">@Model.CropType</dd>
+
+                <dt class="col-sm-4">Farm</dt>
+                <dd class="col-sm-8">@(Model.FarmName ?? "N/A")</dd>
+
+                <dt class="col-sm-4">Notes</dt>
+                <dd class="col-sm-8">@(Model.Notes ?? "-")</dd>
+            </dl>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a asp-action="Edit" asp-route-id="@Model.ID" class="btn btn-warning">Edit</a>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </div>
+</div>

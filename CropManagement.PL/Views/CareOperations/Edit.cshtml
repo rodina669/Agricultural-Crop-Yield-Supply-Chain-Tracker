@@ -1,0 +1,48 @@
+@model CropManagement.BLL.ModelVM.CareOperationVM.EditCareOperationVM
+
+@{
+    ViewData["Title"] = "Edit Care Operation";
+}
+
+<div class="container mt-4">
+    <h2>Edit Care Operation</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-6">
+            <form asp-action="Edit" asp-route-id="@ViewBag.CareOperationId" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <input type="hidden" asp-for="ID" />
+
+                <div class="mb-3">
+                    <label asp-for="Type" class="form-label">Operation Type</label>
+                    <select asp-for="Type" asp-items="Html.GetEnumSelectList<CropManagement.DAL.Enums.CareType>()" class="form-select"></select>
+                    <span asp-validation-for="Type" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Date" class="form-label">Date</label>
+                    <input asp-for="Date" type="date" class="form-control" />
+                    <span asp-validation-for="Date" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CropId" class="form-label">Crop</label>
+                    <select asp-for="CropId" asp-items="ViewBag.Crops" class="form-select">
+                        <option value="">-- Select Crop --</option>
+                    </select>
+                    <span asp-validation-for="CropId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label">Notes</label>
+                    <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-warning">Update</button>
+                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+            </form>
+        </div>
+    </div>
+</div>

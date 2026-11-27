@@ -1,0 +1,42 @@
+
+@model CreatCropVM
+
+<form asp-controller="Crop" asp-action="SaveData" method="post">
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="form-group">
+        <label for="exampleInputCropType">CropType</label>
+        <select asp-for="CropType" asp-items="Html.GetEnumSelectList<CropType>()" class="form-control" id="exampleInputCropType">
+            <option value="">-- Select Crop Type --</option>
+        </select>
+        <span asp-validation-for="CropType" class="text-danger" role="alert"></span>
+    </div>
+    <div class="form-group">
+        <label for="exampleInputPlantingDate">PlantingDate</label>
+        <input type="date" asp-for="PlantingDate" class="form-control" id="exampleInputPlantingDate">
+        <span asp-validation-for="PlantingDate" class="text-danger" role="alert"></span>
+    </div>
+    <div class="form-group">
+        <label for="exampleInputExpectedHarvestDate">ExpectedHarvestDate</label>
+        <input type="date" asp-for="ExpectedHarvestDate" class="form-control" id="exampleInputExpectedHarvestDate">
+        <span asp-validation-for="ExpectedHarvestDate" class="text-danger" role="alert"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="exampleInputGrowthStage">GrowthStage</label>
+        <select asp-for="GrowthStage" asp-items="Html.GetEnumSelectList<GrowthStage>()" class="form-control" id="exampleInputGrowthStage">
+            <option value="">-- Select Growth Stage --</option>
+        </select>
+        <span asp-validation-for="GrowthStage" class="text-danger" role="alert"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="exampleInputFarmId">Farm</label>
+        <select asp-for="FarmId" asp-items="@(ViewBag.Farms as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)" class="form-control" id="exampleInputFarmId">
+            <option value="">-- Select Farm --</option>
+        </select>
+        <span asp-validation-for="FarmId" class="text-danger" role="alert"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3">Submit</button>
+</form>

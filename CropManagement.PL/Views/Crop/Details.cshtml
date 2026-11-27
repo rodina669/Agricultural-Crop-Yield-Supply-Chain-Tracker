@@ -1,0 +1,31 @@
+
+@model DatailsCropVM
+
+@{
+    ViewData["Title"] = "Crop Details";
+}
+
+<div class="border rounded-3 overflow-auto">
+    <table class="table table-striped mb-0">
+        <thead>
+            <tr>
+                <th scope="col">Crop Type</th>
+                <th scope="col">Planting Date</th>
+                <th scope="col">Expected Harvest Date</th>
+                <th scope="col">Growth Stage</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <th scope="row">@Model.CropType</th>
+                <td>@Model.PlantingDate.ToString("yyyy-MM-dd")</td>
+                <td>@Model.ExpectedHarvestDate.ToString("yyyy-MM-dd")</td>
+                <td>@Model.GrowthStage</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-3">
+    <a asp-controller="Crop" asp-action="Index" class="btn btn-secondary">Back to List</a>
+</div>

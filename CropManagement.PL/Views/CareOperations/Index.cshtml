@@ -1,0 +1,56 @@
+@model List<CropManagement.BLL.ModelVM.CareOperationVM.GetAllCareOperationVM>
+
+@{
+    ViewData["Title"] = "Care Operations";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Care Operations</h2>
+        <a asp-action="Create" class="btn btn-success">+ Add New Operation</a>
+    </div>
+
+    @if (ViewBag.ErrorMessage != null)
+    {
+        <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+    }
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Operation Type</th>
+                    <th>Date</th>
+                    <th>Crop</th>
+                    <th>Farm</th>
+                    <th>Notes</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.ID</td>
+                        <td>@item.Type</td>
+                        <td>@item.Date.ToString("yyyy-MM-dd")</td>
+                        <td>@item.CropType</td>
+                        <td>@(item.FarmName ?? "N/A")</td>
+                        <td>@(item.Notes ?? "-")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-info btn-sm">Details</a>
+                            <a asp-action="Edit" asp-route-id="@item.ID" class="btn btn-warning btn-sm">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.ID" class="btn btn-danger btn-sm">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="alert alert-info">No care operations found.</div>
+    }
+</div>

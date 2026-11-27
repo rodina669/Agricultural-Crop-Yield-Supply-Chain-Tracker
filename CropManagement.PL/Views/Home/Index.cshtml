@@ -1,18 +1,55 @@
-﻿@{
+@{
     ViewData["Title"] = "Home";
 }
 
 <div class="agri-hero text-center">
     <h1 class="display-5 fw-bold">AgriChain-MVC</h1>
-    <p class="lead mb-0">Track crops from planting to harvest, and follow every harvested unit from the farm to the market.</p>
+    <p class="lead mb-0">
+        Track crops from planting to harvest, and follow every harvested unit
+        from the farm to the market.
+    </p>
 </div>
 
-<div class="text-center">
-    <a class="btn btn-success m-1" asp-controller="Farms" asp-action="Index">Farms</a>
-    <a class="btn btn-success m-1" asp-controller="Crops" asp-action="Index">Crops</a>
-    <a class="btn btn-success m-1" asp-controller="CareOperations" asp-action="Index">Care</a>
-    <a class="btn btn-success m-1" asp-controller="HarvestRecords" asp-action="Index">Harvests</a>
-    <a class="btn btn-success m-1" asp-controller="Distributors" asp-action="Index">Distributors</a>
-    <a class="btn btn-success m-1" asp-controller="Distributions" asp-action="Index">Distributions</a>
-    <a class="btn btn-success m-1" asp-controller="Reports" asp-action="Index">Reports</a>
+<div class="row g-3">
+    <div class="col-md-4">
+        <div class="card agri-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Farms &amp; Crops</h5>
+                <p class="card-text">Register farms, plantings, growth stages and expected harvest dates.</p>
+                <a class="btn btn-success me-1" asp-controller="Farm" asp-action="Index">Farms</a>
+                <a class="btn btn-outline-success" asp-controller="Crop" asp-action="Index">Crops</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card agri-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Care &amp; Harvest</h5>
+                <p class="card-text">Log irrigation, fertilizing and pest control, then record harvested quantities.</p>
+                <a class="btn btn-success me-1" asp-controller="CareOperations" asp-action="Index">Care</a>
+                <a class="btn btn-outline-success" asp-controller="HarvestRecords" asp-action="Index">Harvests</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card agri-card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Distribution</h5>
+                <p class="card-text">Send harvested quantities to markets and stores with a full trail.</p>
+                <a class="btn btn-success me-1" asp-controller="Distributors" asp-action="Index">Distributors</a>
+                <a class="btn btn-outline-success" asp-controller="Distributions" asp-action="Index">Distributions</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card agri-card">
+            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <div>
+                    <h5 class="card-title mb-1">Annual Productivity Report</h5>
+                    <span class="text-muted">Production per crop, productivity per area, distribution breakdown and crops in progress.</span>
+                </div>
+                <a class="btn btn-success" asp-controller="Reports" asp-action="Index">Open Reports</a>
+            </div>
+        </div>
+    </div>
 </div>

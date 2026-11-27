@@ -1,0 +1,15 @@
+﻿using CropManagement.DAL.Enums;
+
+namespace CropManagement.BLL.ModelVM.CareOperationVM
+{
+    public class GetAllCareOperationVM
+    {
+        public int ID { get; set; }
+        public CareType Type { get; set; }
+        public DateTime Date { get; set; }
+        public string? Notes { get; set; }
+        public int CropId { get; set; }
+        public CropType CropType { get; set; }
+        public string? FarmName { get; set; }
+    }
+}

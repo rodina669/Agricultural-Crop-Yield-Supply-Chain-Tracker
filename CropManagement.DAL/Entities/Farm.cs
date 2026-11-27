@@ -6,6 +6,16 @@ namespace CropManagement.DAL.Entities
 {
     public class Farm : AdminConfiguration
     {
+        public Farm() { }
+
+        public Farm(string name, string location, decimal area, string owner)
+        {
+            Name = name;
+            Location = location;
+            Area = area;
+            Owner = owner;
+        }
+
         [Key]
         public int ID { get; set; }
 

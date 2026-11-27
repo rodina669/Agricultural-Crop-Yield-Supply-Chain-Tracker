@@ -1,0 +1,39 @@
+@using CropManagement.DAL.Enums
+@model EditCropVM
+
+<form asp-controller="Crop" asp-action="SaveEdit" asp-route-id="@ViewBag.CropId" method="post">
+    <div class="form-group">
+        <label for="exampleInputCropType">CropType</label>
+        <select asp-for="CropType" asp-items="Html.GetEnumSelectList<CropType>()" class="form-control" id="exampleInputCropType" aria-describedby="CropTypeHelp">
+            <option value="">-- Select Crop Type --</option>
+        </select>
+        <small id="CropTypeHelp" class="form-text text-muted">We'll never share your CropType with anyone else.</small>
+        <span asp-validation-for="CropType" class="text-danger" role="alert"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="exampleInputPlantingDate">PlantingDate</label>
+        <input type="date" asp-for="PlantingDate" class="form-control" id="exampleInputPlantingDate" aria-describedby="PlantingDateHelp">
+        <small id="PlantingDateHelp" class="form-text text-muted">We'll never share your PlantingDate with anyone else.</small>
+        <span asp-validation-for="PlantingDate" class="text-danger" role="alert"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="exampleInputExpectedHarvestDate">ExpectedHarvestDate</label>
+        <input type="date" asp-for="ExpectedHarvestDate" class="form-control" id="exampleInputExpectedHarvestDate" aria-describedby="ExpectedHarvestDateHelp">
+        <small id="ExpectedHarvestDateHelp" class="form-text text-muted">We'll never share your ExpectedHarvestDate with anyone else.</small>
+        <span asp-validation-for="ExpectedHarvestDate" class="text-danger" role="alert"></span>
+    </div>
+
+    <div class="form-group">
+        <label for="exampleInputGrowthStage">GrowthStage</label>
+        <select asp-for="GrowthStage" asp-items="Html.GetEnumSelectList<GrowthStage>()" class="form-control" id="exampleInputGrowthStage" aria-describedby="GrowthStageHelp">
+            <option value="">-- Select Growth Stage --</option>
+        </select>
+        <small id="GrowthStageHelp" class="form-text text-muted">We'll never share your GrowthStage with anyone else.</small>
+        <span asp-validation-for="GrowthStage" class="text-danger" role="alert"></span>
+    </div>
+
+    <button type="submit" class="text-bg-dark">Submit</button>
+    <div asp-validation-summary="All" class="text-danger"></div>
+</form>

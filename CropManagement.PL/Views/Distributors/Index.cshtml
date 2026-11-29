@@ -1,0 +1,51 @@
+@model IEnumerable<CropManagement.BLL.ModelVM.DistributorVM>
+@{
+    ViewData["Title"] = "Distributors";
+}
+
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Home" asp-action="Index">Dashboard</a> / Distributors</div>
+        <h1 class="page-title">Distributors</h1>
+        <p class="page-sub">Markets, stores and companies that receive the harvested crops.</p>
+    </div>
+    <div class="head-actions">
+        <a asp-action="Create" class="btn btn-primary">+ Add Distributor</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="ac-empty">
+        <h5>No distributors yet</h5>
+        <p>Click "Add Distributor" to register the first one.</p>
+    </div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(m => m.Name)</th>
+                <th>@Html.DisplayNameFor(m => m.Type)</th>
+                <th>@Html.DisplayNameFor(m => m.Contact)</th>
+                <th class="text-end"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><b>@item.Name</b></td>
+                    <td>@item.Type</td>
+                    <td>@item.Contact</td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm">Details</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-success btn-sm">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

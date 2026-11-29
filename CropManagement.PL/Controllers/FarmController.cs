@@ -1,13 +1,26 @@
+using System.Security.Claims;
 using CropManagement.BLL.ModelVM.Farms;
 using CropManagement.BLL.Service.Abstraction;
-using CropManagement.BLL.Service.Impelementation;
+using CropManagement.DAL.Enums;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CropManagement.PL.Controllers
 {
+    // After Identity: [Authorize(Roles = "Maker,Admin")] on the Create/Edit/Delete actions
     public class FarmController : Controller
     {
-        private readonly IFarmService farmService = new FarmService();
+        private readonly IFarmService farmService;
+        private readonly IMakerCheckerService _makerCheckerService;
+
+        // Dependency Injection (registered in Program.cs)
+        public FarmController(IFarmService farmService, IMakerCheckerService makerCheckerService)
+        {
+            this.farmService = farmService;
+            _makerCheckerService = makerCheckerService;
+        }
+
+        private string CurrentUserId => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "Maker-User-1";
+        private string CurrentUserName => User.Identity?.Name ?? "Maker";
 
         public IActionResult Index()
         {
@@ -36,18 +49,22 @@ namespace CropManagement.PL.Controllers
         }
 
         [HttpPost]
-        public IActionResult SaveData(CreateFarmVM farmVM)
+        public async Task<IActionResult> SaveData(CreateFarmVM farmVM)
         {
             if (!ModelState.IsValid)
                 return View("Create", farmVM);
 
-            var result = farmService.Creat(farmVM);
-            if (result.Item1 == true)
+            var (success, message) = await _makerCheckerService.SubmitRequestAsync(
+                "Farm", null, ApprovalActionType.Create,
+                (CreateFarmVM?)null, farmVM, CurrentUserId, CurrentUserName);
+
+            if (!success)
             {
-                ModelState.AddModelError("", result.Item2 ?? "Error creating farm");
+                ModelState.AddModelError("", message ?? "Error submitting the request");
                 return View("Create", farmVM);
             }
 
+            TempData["SuccessMessage"] = "Farm creation request sent for approval.";
             return RedirectToAction("Index");
         }
 
@@ -71,7 +88,7 @@ namespace CropManagement.PL.Controllers
         }
 
         [HttpPost]
-        public IActionResult SaveEdit(EditFarmVM editFarm, int id)
+        public async Task<IActionResult> SaveEdit(EditFarmVM editFarm, int id)
         {
             if (!ModelState.IsValid)
             {
@@ -79,14 +96,21 @@ namespace CropManagement.PL.Controllers
                 return View("Edit", editFarm);
             }
 
-            var result = farmService.Edit(editFarm, id);
-            if (result.Item1 == true)
+            // old values are shown to the Checker for comparison
+            var oldFarm = farmService.Details(id).Item3;
+
+            var (success, message) = await _makerCheckerService.SubmitRequestAsync(
+                "Farm", id, ApprovalActionType.Update,
+                oldFarm, editFarm, CurrentUserId, CurrentUserName);
+
+            if (!success)
             {
-                ModelState.AddModelError("", result.Item2 ?? "Error updating farm");
+                ModelState.AddModelError("", message ?? "Error submitting the request");
                 ViewBag.FarmId = id;
                 return View("Edit", editFarm);
             }
 
+            TempData["SuccessMessage"] = "Farm update request sent for approval.";
             return RedirectToAction("Index");
         }
 
@@ -110,17 +134,22 @@ namespace CropManagement.PL.Controllers
         }
 
         [HttpPost]
-        public IActionResult SaveDelete(DeleteFarmVM deleteFarm, int id)
+        public async Task<IActionResult> SaveDelete(DeleteFarmVM deleteFarm, int id)
         {
-            var result = farmService.Delet(deleteFarm, id);
+            var oldFarm = farmService.Details(id).Item3;
 
-            if (result.Item1 == true)
+            var (success, message) = await _makerCheckerService.SubmitRequestAsync(
+                "Farm", id, ApprovalActionType.Delete,
+                oldFarm, (DeleteFarmVM?)null, CurrentUserId, CurrentUserName);
+
+            if (!success)
             {
-                ModelState.AddModelError("", result.Item2 ?? "Error deleting farm");
+                ModelState.AddModelError("", message ?? "Error submitting the request");
                 ViewBag.FarmId = id;
                 return View("Delete", deleteFarm);
             }
 
+            TempData["SuccessMessage"] = "Farm deletion request sent for approval.";
             return RedirectToAction("Index");
         }
     }

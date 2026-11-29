@@ -21,6 +21,7 @@ namespace CropManagement.DAL.Database
             public DbSet<Distributor> Distributors { get; set; }
 
             public DbSet<Distribution> Distributions { get; set; }
+            public DbSet<ApprovalRequest> ApprovalRequests { get; set; }
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

@@ -1,52 +1,122 @@
+﻿@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    bool isAuth = User.Identity?.IsAuthenticated ?? false;
+    string userName = isAuth ? (User.Identity!.Name ?? "User") : "Guest";
+    string initials = userName.Length >= 2 ? userName.Substring(0, 2).ToUpper() : userName.ToUpper();
+    string role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Checker") ? "Checker" : User.IsInRole("Maker") ? "Maker" : (isAuth ? "User" : "Not signed in");
+    string Active(string c) => string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) && area == null ? "active" : "";
+}
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - AgriChain</title>
-    <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/CropManagement.PL.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/agrichain.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app-shell.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app-components.css" asp-append-version="true" />
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-lg navbar-dark agri-navbar mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">🌾 AgriChain</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
-                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="mainNav">
-                    <ul class="navbar-nav me-auto">
-                        <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Home</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Farm" asp-action="Index">Farms</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Crop" asp-action="Index">Crops</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="CareOperations" asp-action="Index">Care Operations</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="HarvestRecords" asp-action="Index">Harvests</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Distributors" asp-action="Index">Distributors</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Distributions" asp-action="Index">Distributions</a></li>
-                        <li class="nav-item"><a class="nav-link" asp-controller="Reports" asp-action="Index">Reports</a></li>
-                    </ul>
+<body class="app-body">
+<div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a class="sb-brand" asp-area="" asp-controller="Home" asp-action="Index">
+            <img src="~/images/logo.png" alt="">
+            <div><b>AgriChain-MVC</b><small>From Farm to Market...<br>with Full Traceability</small></div>
+        </a>
+        <nav class="nav">
+            <div class="nav-label">Main</div>
+            <a class="@Active("Home")" asp-area="" asp-controller="Home" asp-action="Index"><span>Home</span></a>
+            <div class="nav-label">Management</div>
+            <a class="@Active("Farm")" asp-area="" asp-controller="Farm" asp-action="Index"><span>Farms</span></a>
+            <a class="@Active("Crop")" asp-area="" asp-controller="Crop" asp-action="Index"><span>Crops</span></a>
+            <a class="@Active("CareOperations")" asp-area="" asp-controller="CareOperations" asp-action="Index"><span>Care Operations</span></a>
+            <a class="@Active("HarvestRecords")" asp-area="" asp-controller="HarvestRecords" asp-action="Index"><span>Harvest Records</span></a>
+            <a class="@Active("Distributors")" asp-area="" asp-controller="Distributors" asp-action="Index"><span>Distributors</span></a>
+            <a class="@Active("Distributions")" asp-area="" asp-controller="Distributions" asp-action="Index"><span>Distributions</span></a>
+            <div class="nav-label">Workflow</div>
+            @if (User.IsInRole("Checker") || User.IsInRole("Admin"))
+            {
+                <a class="@Active("Approvals")" asp-area="" asp-controller="Approvals" asp-action="Index"><span>Approvals</span></a>
+            }
+            <a asp-area="" asp-controller="Approvals" asp-action="MyRequests"><span>My Requests</span></a>
+            <div class="nav-label">Insights</div>
+            <a class="@Active("Reports")" asp-area="" asp-controller="Reports" asp-action="Index"><span>Reports</span></a>
+            <a class="@Active("Traceability")" asp-area="" asp-controller="Traceability" asp-action="Index"><span>Traceability</span></a>
+            @if (User.IsInRole("Admin"))
+            {
+                <div class="nav-label">Administration</div>
+                <a class="@(area == "Admin" ? "active" : "")" href="/Admin/Dashboard"><span>Admin Dashboard</span></a>
+            }
+        </nav>
+        <div class="sb-card">
+            <img src="~/images/sprayer.jpg" alt="">
+            <div><b>Grow Smarter.</b>Harvest Better with full traceability.</div>
+        </div>
+        <div class="sb-foot">
+            <button type="button" class="collapse-btn" id="collapseBtn" title="Collapse sidebar"><span>Collapse</span></button>
+            @if (isAuth)
+            {
+                <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" style="flex:1;display:flex">
+                    <button type="submit" title="Sign out" style="flex:1"><span>Sign out</span></button>
+                </form>
+            }
+            else
+            {
+                <button type="button" title="Sign in" onclick="location.href='/Account/Login'"><span>Sign in</span></button>
+            }
+        </div>
+    </aside>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Open navigation">&#9776;</button>
+            <div class="top-right">
+                <div style="position:relative">
+                    <button class="icon-btn" type="button" id="bellBtn" aria-label="Notifications">&#128276;<span class="dot" id="bellDot" hidden>0</span></button>
+                </div>
+                <div class="user-btn">
+                    <span class="avatar">@initials</span>
+                    <span class="who"><b>@userName</b><small>@role</small></span>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+        </header>
+        <main class="page" role="main">
             @RenderBody()
         </main>
+        <footer class="page-footer">&copy; 2026 - AgriChain-MVC - Agricultural Crop Yield &amp; Supply Chain Tracker</footer>
     </div>
+</div>
+<div class="ac-toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - AgriChain-MVC - Agricultural Crop Yield &amp; Supply Chain Tracker
-        </div>
-    </footer>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    @await RenderSectionAsync("Scripts", required: false)
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+<script>
+    (function () {
+        var app = document.getElementById('app');
+        try { if (localStorage.getItem('agrichain:collapsed')) app.classList.add('collapsed'); } catch (e) { }
+        document.getElementById('collapseBtn').addEventListener('click', function () {
+            app.classList.toggle('collapsed');
+            try { localStorage.setItem('agrichain:collapsed', app.classList.contains('collapsed') ? '1' : ''); } catch (e) { }
+        });
+        document.getElementById('menuBtn').addEventListener('click', function () { app.classList.toggle('nav-open'); });
+        document.querySelector('.main').addEventListener('click', function () { app.classList.remove('nav-open'); });
+        // used later by SignalR / controllers: showToast('text')
+        window.showToast = function (msg) {
+            var t = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            t.classList.add('show');
+            setTimeout(function () { t.classList.remove('show'); }, 3500);
+        };
+        @if (TempData["Success"] != null)
+        {
+            <text>showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]!.ToString())));</text>
+        }
+    })();
+</script>
+@await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

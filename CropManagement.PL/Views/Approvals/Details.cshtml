@@ -1,0 +1,59 @@
+@using CropManagement.BLL.ModelVM.ApprovalRequest
+@using CropManagement.DAL.Enums
+@model ApprovalRequestVM
+@{ ViewData["Title"] = "Review Request"; }
+
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Approvals</a> / Request #@Model.Id</div>
+        <h1 class="page-title">Review Request #@Model.Id</h1>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p><strong>Entity:</strong> @Model.EntityName (ID: @(Model.EntityId?.ToString() ?? "new"))</p>
+        <p><strong>Action:</strong> <span class="ac-badge pending">@Model.ActionType</span></p>
+        <p><strong>Requested by:</strong> @Model.MakerUserName</p>
+        <p><strong>Date:</strong> @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
+        <p><strong>Status:</strong> @Model.Status</p>
+        @if (!string.IsNullOrEmpty(Model.RejectionReason))
+        {
+            <p><strong>Rejection reason:</strong> @Model.RejectionReason</p>
+        }
+
+        <div class="row mt-3 g-3">
+            @if (!string.IsNullOrEmpty(Model.OldValuesJson))
+            {
+                <div class="col-md-6">
+                    <h6>Current data</h6>
+                    <pre class="p-3 border rounded-3 bg-light" dir="ltr">@Model.OldValuesJson</pre>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.NewValuesJson))
+            {
+                <div class="col-md-6">
+                    <h6>Requested data</h6>
+                    <pre class="p-3 border rounded-3 bg-light" dir="ltr">@Model.NewValuesJson</pre>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.Status == ApprovalStatus.Pending)
+{
+    <div class="d-flex flex-wrap gap-3 mt-3">
+        <form asp-action="Approve" method="post">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button type="submit" class="btn btn-primary">Approve &amp; apply</button>
+        </form>
+
+        <form asp-action="Reject" method="post" class="d-flex gap-2">
+            <input type="hidden" name="RequestId" value="@Model.Id" />
+            <input type="text" name="RejectionReason" class="form-control" placeholder="Rejection reason..." required />
+            <button type="submit" class="btn btn-danger">Reject</button>
+        </form>
+    </div>
+}
+<a asp-action="Index" class="btn btn-outline-secondary mt-3">Back to list</a>

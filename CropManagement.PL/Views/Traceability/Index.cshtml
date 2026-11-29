@@ -1,0 +1,107 @@
+@model CropManagement.BLL.ModelVM.TraceabilityVM
+@{
+    ViewData["Title"] = "Traceability";
+}
+
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Home" asp-action="Index">Dashboard</a> / Traceability</div>
+        <h1 class="page-title">Traceability</h1>
+        <p class="page-sub">Select a harvest to trace it from the farm to the distributors.</p>
+    </div>
+</div>
+
+<form asp-action="Index" method="get" class="row g-2 mb-4">
+    <div class="col-md-8">
+        <select name="harvestId" class="form-select"
+                asp-items="@(new SelectList(Model.Harvests, "Id", "Text", Model.SelectedHarvestId))">
+            <option value="">-- Select Harvest --</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <button type="submit" class="btn btn-primary">Show</button>
+    </div>
+</form>
+
+@if (Model.SelectedHarvestId != null && !Model.HasResult)
+{
+    <div class="alert alert-warning">Harvest not found.</div>
+}
+
+@if (Model.HasResult)
+{
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header text-white" style="background:#087A25">1. Farm</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Name:</strong> @Model.FarmName</p>
+                    <p class="mb-1"><strong>Location:</strong> @Model.FarmLocation</p>
+                    <p class="mb-1"><strong>Owner:</strong> @Model.FarmOwner</p>
+                    <p class="mb-0"><strong>Area:</strong> @Model.FarmArea.ToString("0.##") feddan</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header text-white" style="background:#087A25">2. Crop</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Type:</strong> @Model.CropName</p>
+                    <p class="mb-1"><strong>Planted:</strong> @Model.PlantingDate.ToString("yyyy-MM-dd")</p>
+                    <p class="mb-1"><strong>Expected Harvest:</strong> @Model.ExpectedHarvestDate.ToString("yyyy-MM-dd")</p>
+                    <p class="mb-0"><strong>Stage:</strong> @Model.GrowthStage</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100">
+                <div class="card-header text-white" style="background:#087A25">3. Harvest</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Date:</strong> @Model.HarvestDate.ToString("yyyy-MM-dd")</p>
+                    <p class="mb-0"><strong>Quantity:</strong> @Model.HarvestQuantity.ToString("0.##") @Model.Unit</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4>4. Distributors</h4>
+
+    @if (!Model.Distributors.Any())
+    {
+        <p class="text-muted">This harvest has not been distributed yet.</p>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Distributor</th>
+                    <th>Type</th>
+                    <th>Contact</th>
+                    <th>Quantity</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var d in Model.Distributors)
+                {
+                    <tr>
+                        <td>@d.DistributorName</td>
+                        <td>@d.DistributorType</td>
+                        <td>@d.Contact</td>
+                        <td>@d.Quantity.ToString("0.##") @Model.Unit</td>
+                        <td>@d.Date.ToString("yyyy-MM-dd")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <div class="alert alert-info">
+        <strong>Total distributed:</strong> @Model.TotalDistributed.ToString("0.##") @Model.Unit
+        &nbsp;|&nbsp;
+        <strong>Remaining:</strong> @Model.Remaining.ToString("0.##") @Model.Unit
+    </div>
+}

@@ -1,55 +1,97 @@
+﻿@model CropManagement.BLL.ModelVM.Home.HomeVM
 @{
     ViewData["Title"] = "Home";
+    var hour = DateTime.Now.Hour;
+    var greet = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
+    var who = User.Identity?.IsAuthenticated == true ? User.Identity!.Name : "Farm Manager";
 }
 
-<div class="agri-hero text-center">
-    <h1 class="display-5 fw-bold">AgriChain-MVC</h1>
-    <p class="lead mb-0">
-        Track crops from planting to harvest, and follow every harvested unit
-        from the farm to the market.
-    </p>
+<section class="hero">
+    <img src="~/images/hero.jpg" alt="">
+    <div class="hero-in">
+        <div>
+            <small>@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</small>
+            <h2>Good @greet, @who!</h2>
+            <p>Here is what is happening across your farms, crops and harvest records today.</p>
+            <div class="qa">
+                <a class="btn btn-primary" asp-controller="HarvestRecords" asp-action="Create">+ Record Harvest</a>
+                <a class="btn btn-ghost" asp-controller="Reports" asp-action="Index">View Reports</a>
+            </div>
+        </div>
+        <div class="glass">
+            <div><b>@Model.FarmCount</b><small>Farms</small></div>
+            <div><b>@Model.CropCount</b><small>Crops</small></div>
+            <div><b>@Model.HarvestTotal.ToString("N0")</b><small>Total harvested</small></div>
+        </div>
+    </div>
+</section>
+
+<div class="stats">
+    <a class="card stat" asp-controller="Farm" asp-action="Index">
+        <span class="s-ic t1">&#9671;</span><b>@Model.FarmCount</b><small>Total Farms</small>
+        <span class="trend">@Model.TotalArea.ToString("N2") feddan managed</span>
+    </a>
+    <a class="card stat" asp-controller="Crop" asp-action="Index">
+        <span class="s-ic t2">&#9847;</span><b>@Model.CropCount</b><small>Total Crops</small>
+        <span class="trend">Current crop records</span>
+    </a>
+    <a class="card stat" asp-controller="CareOperations" asp-action="Index">
+        <span class="s-ic t3">&#9719;</span><b>@Model.CareOperationCount</b><small>Care Operations</small>
+        <span class="trend">Field activity logs</span>
+    </a>
+    <a class="card stat" asp-controller="HarvestRecords" asp-action="Index">
+        <span class="s-ic t4">&#9638;</span><b>@Model.HarvestCount</b><small>Harvest Records</small>
+        <span class="trend">@Model.HarvestTotal.ToString("N2") total quantity</span>
+    </a>
+    <a class="card stat" asp-controller="Reports" asp-action="Index">
+        <span class="s-ic t5">&#9637;</span><b>Report</b><small>Analytics</small>
+        <span class="trend">Open annual productivity</span>
+    </a>
 </div>
 
-<div class="row g-3">
-    <div class="col-md-4">
-        <div class="card agri-card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Farms &amp; Crops</h5>
-                <p class="card-text">Register farms, plantings, growth stages and expected harvest dates.</p>
-                <a class="btn btn-success me-1" asp-controller="Farm" asp-action="Index">Farms</a>
-                <a class="btn btn-outline-success" asp-controller="Crop" asp-action="Index">Crops</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card agri-card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Care &amp; Harvest</h5>
-                <p class="card-text">Log irrigation, fertilizing and pest control, then record harvested quantities.</p>
-                <a class="btn btn-success me-1" asp-controller="CareOperations" asp-action="Index">Care</a>
-                <a class="btn btn-outline-success" asp-controller="HarvestRecords" asp-action="Index">Harvests</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-4">
-        <div class="card agri-card h-100">
-            <div class="card-body">
-                <h5 class="card-title">Distribution</h5>
-                <p class="card-text">Send harvested quantities to markets and stores with a full trail.</p>
-                <a class="btn btn-success me-1" asp-controller="Distributors" asp-action="Index">Distributors</a>
-                <a class="btn btn-outline-success" asp-controller="Distributions" asp-action="Index">Distributions</a>
-            </div>
-        </div>
-    </div>
-    <div class="col-12">
-        <div class="card agri-card">
-            <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-2">
-                <div>
-                    <h5 class="card-title mb-1">Annual Productivity Report</h5>
-                    <span class="text-muted">Production per crop, productivity per area, distribution breakdown and crops in progress.</span>
+<div class="grid g-1-1">
+    <section class="card">
+        <div class="card-head"><h3>Recent Farms</h3><a asp-controller="Farm" asp-action="Index">View all</a></div>
+        <div class="card-body">
+            @if (Model.RecentFarms.Count == 0)
+            {
+                <p class="muted">No farms have been added yet.</p>
+            }
+            else
+            {
+                <div class="rlist">
+                    @foreach (var farm in Model.RecentFarms)
+                    {
+                        <a class="ritem" asp-controller="Farm" asp-action="Details" asp-route-id="@farm.ID">
+                            <span class="f-ic">&#9671;</span>
+                            <span><b>@farm.Name</b><small>@farm.Location</small></span>
+                            <span class="r-end">@farm.Area.ToString("N2") feddan</span>
+                        </a>
+                    }
                 </div>
-                <a class="btn btn-success" asp-controller="Reports" asp-action="Index">Open Reports</a>
-            </div>
+            }
         </div>
-    </div>
+    </section>
+    <section class="card">
+        <div class="card-head"><h3>Recent Harvests</h3><a asp-controller="HarvestRecords" asp-action="Index">View all</a></div>
+        <div class="card-body">
+            @if (Model.RecentHarvests.Count == 0)
+            {
+                <p class="muted">No harvest records have been added yet.</p>
+            }
+            else
+            {
+                <div class="rlist">
+                    @foreach (var harvest in Model.RecentHarvests)
+                    {
+                        <a class="ritem" asp-controller="HarvestRecords" asp-action="Details" asp-route-id="@harvest.ID">
+                            <span class="f-ic">&#9638;</span>
+                            <span><b>@harvest.CropType</b><small>@harvest.HarvestDate.ToString("yyyy-MM-dd")</small></span>
+                            <span class="r-end">@harvest.Quantity.ToString("N2") @harvest.Unit</span>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </section>
 </div>

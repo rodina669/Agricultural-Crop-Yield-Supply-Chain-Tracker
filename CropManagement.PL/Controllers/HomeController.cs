@@ -1,14 +1,18 @@
+using System.Diagnostics;
+using CropManagement.BLL.Service.Abstraction;
+using CropManagement.BLL.Service.Impelementation;
 using CropManagement.PL.Models;
 using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
 
 namespace CropManagement.PL.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly IHomeService service = new HomeService();
+
         public IActionResult Index()
         {
-            return View();
+            return View(service.GetHome());
         }
 
         public IActionResult Privacy()

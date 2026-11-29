@@ -1,0 +1,29 @@
+@model CropManagement.BLL.ModelVM.DistributionListVM
+@{
+    ViewData["Title"] = "Distribution Details";
+}
+
+<h1>Distribution Details</h1>
+
+<dl class="row">
+    <dt class="col-sm-3">Crop</dt>
+    <dd class="col-sm-9">@Model.CropName</dd>
+
+    <dt class="col-sm-3">Distributor</dt>
+    <dd class="col-sm-9">@Model.DistributorName</dd>
+
+    <dt class="col-sm-3">Quantity</dt>
+    <dd class="col-sm-9">@Model.Quantity.ToString("0.##") @Model.Unit</dd>
+
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.Date.ToString("yyyy-MM-dd")</dd>
+
+    <dt class="col-sm-3">Harvest Total</dt>
+    <dd class="col-sm-9">@Model.HarvestTotal.ToString("0.##") @Model.Unit</dd>
+
+    <dt class="col-sm-3">Harvest Remaining</dt>
+    <dd class="col-sm-9">@Model.HarvestRemaining.ToString("0.##") @Model.Unit</dd>
+</dl>
+
+<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
+<a asp-action="Index" class="btn btn-secondary">Back</a>

@@ -1,0 +1,65 @@
+@using System.Text.Json
+@model CropManagement.BLL.ModelVM.Dashboard.DashboardVM
+@{ ViewData["Title"] = "Admin Dashboard"; }
+
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a> / Admin</div>
+        <h1 class="page-title">Admin Dashboard</h1>
+        <p class="page-sub">Live statistics across farms, crops, harvests and distribution.</p>
+    </div>
+    <div class="head-actions">
+        <a class="btn btn-primary" asp-area="" asp-controller="Reports" asp-action="Index">Annual Report</a>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="card stat"><span class="s-ic t1">&#9671;</span><b>@Model.Farms</b><small>Farms</small></div>
+    <div class="card stat"><span class="s-ic t2">&#9847;</span><b>@Model.ActiveCrops</b><small>Active Crops</small></div>
+    <div class="card stat"><span class="s-ic t3">&#9638;</span><b>@Model.HarvestThisYear.ToString("N0")</b><small>Harvested (last 12 months)</small></div>
+    <div class="card stat"><span class="s-ic t5">&#9637;</span><b>@Model.TotalDistributed.ToString("N0")</b><small>Total Distributed</small></div>
+</div>
+
+<div class="grid g-1-1">
+    <section class="card chart-card">
+        <div class="card-head"><h3>Harvest per Crop</h3></div>
+        <div class="card-body"><div style="height:260px"><canvas id="c1"></canvas></div></div>
+    </section>
+    <section class="card chart-card">
+        <div class="card-head"><h3>Monthly Harvest</h3></div>
+        <div class="card-body"><div style="height:260px"><canvas id="c2"></canvas></div></div>
+    </section>
+</div>
+<div class="grid g-1-1">
+    <section class="card chart-card">
+        <div class="card-head"><h3>Distribution per Distributor</h3></div>
+        <div class="card-body"><div style="height:260px"><canvas id="c3"></canvas></div></div>
+    </section>
+    <section class="card chart-card">
+        <div class="card-head"><h3>Crops by Growth Stage</h3></div>
+        <div class="card-body"><div style="height:260px"><canvas id="c4"></canvas></div></div>
+    </section>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        const green = '#087A25';
+        const palette = ['#087A25', '#4c9a12', '#d98e04', '#2c6bd1', '#0f766e', '#b8860b'];
+        function draw(id, type, d, label) {
+            new Chart(document.getElementById(id), {
+                type: type,
+                data: { labels: d.Labels, datasets: [{ label: label, data: d.Values,
+                    backgroundColor: type === 'doughnut' ? palette : (type === 'line' ? 'rgba(8,122,37,.12)' : green),
+                    borderColor: green, borderRadius: type === 'bar' ? 8 : 0, fill: type === 'line', tension: .35 }] },
+                options: { maintainAspectRatio: false,
+                           plugins: { legend: { display: type === 'doughnut', position: 'bottom' } },
+                           scales: type === 'doughnut' ? {} : { y: { beginAtZero: true, grid: { color: '#e9f0eb' } }, x: { grid: { display: false } } } }
+            });
+        }
+        draw('c1', 'bar', @Html.Raw(JsonSerializer.Serialize(Model.HarvestByCrop)), 'kg');
+        draw('c2', 'line', @Html.Raw(JsonSerializer.Serialize(Model.HarvestByMonth)), 'kg');
+        draw('c3', 'bar', @Html.Raw(JsonSerializer.Serialize(Model.DistributionByDistributor)), 'kg');
+        draw('c4', 'doughnut', @Html.Raw(JsonSerializer.Serialize(Model.CropsByStage)), 'crops');
+    </script>
+}

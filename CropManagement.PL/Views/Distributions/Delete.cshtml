@@ -1,0 +1,27 @@
+@model CropManagement.BLL.ModelVM.DistributionListVM
+@{
+    ViewData["Title"] = "Delete Distribution";
+}
+
+<h1>Delete</h1>
+<h3 class="text-danger">Are you sure you want to delete this distribution?</h3>
+
+<dl class="row">
+    <dt class="col-sm-3">Crop</dt>
+    <dd class="col-sm-9">@Model.CropName</dd>
+
+    <dt class="col-sm-3">Distributor</dt>
+    <dd class="col-sm-9">@Model.DistributorName</dd>
+
+    <dt class="col-sm-3">Quantity</dt>
+    <dd class="col-sm-9">@Model.Quantity.ToString("0.##") @Model.Unit</dd>
+
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.Date.ToString("yyyy-MM-dd")</dd>
+</dl>
+
+<form asp-action="Delete">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

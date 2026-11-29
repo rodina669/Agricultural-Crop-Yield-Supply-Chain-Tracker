@@ -1,0 +1,61 @@
+@model IEnumerable<CropManagement.BLL.ModelVM.DistributionListVM>
+@{
+    ViewData["Title"] = "Distributions";
+}
+
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Home" asp-action="Index">Dashboard</a> / Distributions</div>
+        <h1 class="page-title">Distributions</h1>
+        <p class="page-sub">Every harvested quantity sent to a distributor. Over-distribution is blocked automatically.</p>
+    </div>
+    <div class="head-actions">
+        <a asp-controller="Traceability" asp-action="Index" class="btn btn-outline-secondary">Traceability</a>
+        <a asp-action="Create" class="btn btn-primary">+ Add Distribution</a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="ac-empty">
+        <h5>No distributions yet</h5>
+        <p>Click "Add Distribution" to send a harvest to a distributor.</p>
+    </div>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Crop</th>
+                <th>Distributor</th>
+                <th>Quantity</th>
+                <th>Date</th>
+                <th>Harvest Remaining</th>
+                <th class="text-end"></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><b>@item.CropName</b></td>
+                    <td>@item.DistributorName</td>
+                    <td>@item.Quantity.ToString("0.##") @item.Unit</td>
+                    <td>@item.Date.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        @if (item.HarvestRemaining <= 0)
+                        { <span class="ac-badge approved">Fully distributed</span> }
+                        else
+                        { @(item.HarvestRemaining.ToString("0.##") + " " + item.Unit) }
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm">Details</a>
+                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-success btn-sm">Edit</a>
+                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-outline-danger btn-sm">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AgriChain-MVC</title>
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+<div class="auth-page">
+    <main class="shell" aria-label="AgriChain-MVC account access">
+        <img class="farm" src="~/images/auth.jpg" alt="Tractor in rows of green crops at sunrise">
+        <div class="panel-wrap">
+            <div class="panel">
+                <img class="leaf leaf-top" src="~/images/leaves.png" alt="">
+                <img class="leaf leaf-bottom" src="~/images/leaves.png" alt="">
+                <div class="content">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+            <defs>
+                <clipPath id="curveAuth" clipPathUnits="objectBoundingBox">
+                    <path d="M0.41,0 H1 V1 H0.565 C0.485,0.94 0.425,0.83 0.408,0.64 C0.397,0.47 0.404,0.3 0.403,0.16 C0.402,0.08 0.408,0.03 0.41,0 Z" />
+                </clipPath>
+            </defs>
+        </svg>
+    </main>
+</div>
+<script>
+    document.querySelectorAll('.eye').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var i = document.getElementById(b.dataset.toggle);
+            var show = i.type === 'password';
+            i.type = show ? 'text' : 'password';
+            b.classList.toggle('on', show);
+            b.setAttribute('aria-pressed', show);
+        });
+    });
+</script>
+</body>
+</html>

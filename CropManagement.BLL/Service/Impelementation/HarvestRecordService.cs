@@ -1,4 +1,4 @@
-﻿
+
 using CropManagement.BLL.ModelVM.HarvestRecordVM;
 using CropManagement.BLL.Service.Abstraction;
 using CropManagement.DAL.Entities;
@@ -9,7 +9,8 @@ namespace CropManagement.BLL.Service.Impelementation
 {
     public class HarvestRecordService : IHarvestRecordService
     {
-        private readonly IHarvestRecordRepo repo = new HarvestRecordRepo();
+        private readonly IHarvestRecordRepo repo;
+        public HarvestRecordService(IHarvestRecordRepo repo) { this.repo = repo; }
 
         public (bool?, string?) Create(CreateHarvestRecordVM recordVM)
         {

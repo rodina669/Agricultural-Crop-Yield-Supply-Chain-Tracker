@@ -1,4 +1,4 @@
-﻿
+
 using CropManagement.BLL.ModelVM.CareOperationVM;
 
 namespace CropManagement.BLL.Service.Abstraction

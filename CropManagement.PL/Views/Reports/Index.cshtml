@@ -1,4 +1,4 @@
-@model CropManagement.PL.ViewModels.FarmReportViewModel
+@model CropManagement.BLL.ModelVM.Reports.FarmReportVM
 @{
     ViewData["Title"] = "Annual Productivity Report";
 }
@@ -12,7 +12,7 @@
             <option value="">All farms</option>
             @foreach (var f in Model.Farms)
             {
-                <option value="@f.Value" selected="@(Model.FarmId.ToString() == f.Value)">@f.Text</option>
+                <option value="@f.Id" selected="@(Model.FarmId == f.Id)">@f.Name</option>
             }
         </select>
     </div>

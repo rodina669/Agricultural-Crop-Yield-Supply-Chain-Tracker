@@ -3,7 +3,8 @@ namespace CropManagement.DAL.Repo.Impelementation
 {
     public class FarmRepo : IFarmRepo
     {
-        private readonly CropManagementDbContext crop = new CropManagementDbContext();
+        private readonly CropManagementDbContext crop;
+        public FarmRepo(CropManagementDbContext context) { crop = context; }
         public (bool?, string?) Creat(Farm farm)
         {
             try

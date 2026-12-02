@@ -7,8 +7,8 @@ namespace CropManagement.BLL.Service.Impelementation
 {
     public class HomeService : IHomeService
     {
-        // مؤقتًا new زي باقي المشروع، ويتحوّل Constructor Injection مع الـ DI
-        private readonly IHomeRepo repo = new HomeRepo();
+        private readonly IHomeRepo repo;
+        public HomeService(IHomeRepo repo) { this.repo = repo; }
 
         public HomeVM GetHome() => new()
         {

@@ -5,7 +5,8 @@ namespace CropManagement.DAL.Repo.Impelementation
 {
     public class CareOperationRepo : ICareOperationRepo
     {
-        private readonly CropManagementDbContext mang = new CropManagementDbContext();
+        private readonly CropManagementDbContext mang;
+        public CareOperationRepo(CropManagementDbContext context) { mang = context; }
 
         public (bool?, string?) Create(CareOperation operation)
         {

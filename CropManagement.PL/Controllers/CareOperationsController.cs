@@ -1,6 +1,5 @@
 using CropManagement.BLL.ModelVM.CareOperationVM;
 using CropManagement.BLL.Service.Abstraction;
-using CropManagement.BLL.Service.Impelementation;
 using CropManagement.DAL.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -9,8 +8,14 @@ namespace CropManagement.PL.Controllers
 {
     public class CareOperationsController : Controller
     {
-        private readonly ICareOperationService careOperationService = new CareOperationService();
-        private readonly CropManagementDbContext context = new CropManagementDbContext();
+        private readonly ICareOperationService careOperationService;
+        private readonly CropManagementDbContext context;
+
+        public CareOperationsController(ICareOperationService careOperationService, CropManagementDbContext context)
+        {
+            this.careOperationService = careOperationService;
+            this.context = context;
+        }
 
         // 1. صفحة عرض كل عمليات العناية (Index)
         public IActionResult Index()

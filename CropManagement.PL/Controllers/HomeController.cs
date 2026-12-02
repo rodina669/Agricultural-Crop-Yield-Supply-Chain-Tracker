@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using CropManagement.BLL.Service.Abstraction;
-using CropManagement.BLL.Service.Impelementation;
 using CropManagement.PL.Models;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,7 +7,8 @@ namespace CropManagement.PL.Controllers
 {
     public class HomeController : Controller
     {
-        private readonly IHomeService service = new HomeService();
+        private readonly IHomeService service;
+        public HomeController(IHomeService service) { this.service = service; }
 
         public IActionResult Index()
         {
@@ -20,6 +20,7 @@ namespace CropManagement.PL.Controllers
             return View();
         }
 
+        [Microsoft.AspNetCore.Authorization.AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

@@ -5,7 +5,8 @@ namespace CropManagement.DAL.Repo.Impelementation
 {
     public class CorpRepo : ICropRepo
     {
-        private readonly CropManagementDbContext mang = new CropManagementDbContext();
+        private readonly CropManagementDbContext mang;
+        public CorpRepo(CropManagementDbContext context) { mang = context; }
         public (bool?, string?) Creat(Crop crop)
         {
             try

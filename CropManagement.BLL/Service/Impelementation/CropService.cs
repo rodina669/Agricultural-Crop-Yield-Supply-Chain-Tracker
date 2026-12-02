@@ -4,7 +4,8 @@ namespace CropManagement.BLL.Service.Impelementation
 {
     public class CropService : ICropService
     {
-        private readonly ICropRepo repo = new CorpRepo();
+        private readonly ICropRepo repo;
+        public CropService(ICropRepo repo) { this.repo = repo; }
         public (bool?, string?) Creat(CreatCropVM cropVM)
         {
             try

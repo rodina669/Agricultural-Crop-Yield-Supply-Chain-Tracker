@@ -1,12 +1,11 @@
 using System.Security.Claims;
 using CropManagement.BLL.ModelVM.ReviewApproval;
 using CropManagement.BLL.Service.Abstraction;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CropManagement.PL.Controllers
 {
-    // After ASP.NET Identity is added (Person 1) turn this on:
-    // [Authorize(Roles = "Checker,Admin")]
     public class ApprovalsController : Controller
     {
         private readonly IMakerCheckerService _makerCheckerService;
@@ -17,6 +16,7 @@ namespace CropManagement.PL.Controllers
         }
 
         // Checker screen: all pending requests
+        [Authorize(Roles = "Checker,Admin")]
         public async Task<IActionResult> Index()
         {
             var pendingRequests = await _makerCheckerService.GetPendingRequestsAsync();
@@ -32,6 +32,7 @@ namespace CropManagement.PL.Controllers
             return View(myRequests);
         }
 
+        [Authorize(Roles = "Checker,Admin")]
         public async Task<IActionResult> Details(int id)
         {
             var request = await _makerCheckerService.GetRequestByIdAsync(id);
@@ -41,6 +42,7 @@ namespace CropManagement.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Checker,Admin")]
         public async Task<IActionResult> Approve(int id)
         {
             var checkerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "Checker-User-2";
@@ -56,6 +58,7 @@ namespace CropManagement.PL.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Checker,Admin")]
         public async Task<IActionResult> Reject(ReviewApprovalVM model)
         {
             var checkerId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "Checker-User-2";

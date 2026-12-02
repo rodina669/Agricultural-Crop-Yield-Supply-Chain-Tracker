@@ -1,4 +1,4 @@
-﻿
+
 namespace CropManagement.DAL.Enums
 {
     public enum GrowthStage

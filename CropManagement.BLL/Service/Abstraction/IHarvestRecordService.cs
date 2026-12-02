@@ -1,4 +1,4 @@
-﻿
+
 using CropManagement.BLL.ModelVM.HarvestRecordVM;
 
 namespace CropManagement.BLL.Service.Abstraction

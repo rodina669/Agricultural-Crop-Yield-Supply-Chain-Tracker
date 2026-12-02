@@ -1,4 +1,4 @@
-﻿using CropManagement.BLL.ModelVM.CareOperationVM;
+using CropManagement.BLL.ModelVM.CareOperationVM;
 using CropManagement.BLL.Service.Abstraction;
 using CropManagement.DAL.Entities;
 using CropManagement.DAL.Repo.Abstraction;
@@ -8,7 +8,8 @@ namespace CropManagement.BLL.Service.Impelementation
 {
     public class CareOperationService : ICareOperationService
     {
-        private readonly ICareOperationRepo repo = new CareOperationRepo();
+        private readonly ICareOperationRepo repo;
+        public CareOperationService(ICareOperationRepo repo) { this.repo = repo; }
 
         public (bool?, string?) Create(CreateCareOperationVM operationVM)
         {

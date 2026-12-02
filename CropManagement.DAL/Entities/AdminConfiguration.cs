@@ -1,4 +1,4 @@
-﻿namespace CropManagement.DAL.Entities
+namespace CropManagement.DAL.Entities
 {
     public abstract class AdminConfiguration
     {

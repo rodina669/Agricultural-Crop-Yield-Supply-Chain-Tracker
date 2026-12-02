@@ -3,7 +3,8 @@ namespace CropManagement.BLL.Service.Impelementation
 {
     public class FarmService : IFarmService
     {
-        private readonly IFarmRepo repo = new FarmRepo();
+        private readonly IFarmRepo repo;
+        public FarmService(IFarmRepo repo) { this.repo = repo; }
         public (bool?, string?) Creat(CreateFarmVM farmVM)
         {
             try

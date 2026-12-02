@@ -1,4 +1,4 @@
-﻿
+
 using System.ComponentModel.DataAnnotations;
 
 
@@ -33,6 +33,10 @@ namespace CropManagement.DAL.Entities
         [Range(0.01, 1000000.0, ErrorMessage = "Area must be greater than 0 and not exceed 1,000,000")]
         [Display(Name = "Area (feddan)")]
         public decimal Area { get; set; }
+
+        public decimal? Latitude { get; set; }
+
+        public decimal? Longitude { get; set; }
 
         [Required(ErrorMessage = "Owner is required")]
         [MaxLength(100, ErrorMessage = "Owner name can't exceed 100 characters")]

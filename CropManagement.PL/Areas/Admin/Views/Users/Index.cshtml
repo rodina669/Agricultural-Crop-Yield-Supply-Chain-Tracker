@@ -1,0 +1,48 @@
+@model IEnumerable<CropManagement.BLL.ModelVM.UserManagementVM>
+@{ ViewData["Title"] = "Users"; }
+
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a> / Users</div>
+        <h1 class="page-title">Users</h1>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">+ Add User</a>
+</div>
+
+@if (TempData["Error"] != null) { <div class="text-danger">@TempData["Error"]</div> }
+@if (TempData["Success"] != null) { <div class="text-success">@TempData["Success"]</div> }
+
+<table class="table table-striped align-middle">
+    <thead><tr><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end"></th></tr></thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td><b>@item.FullName</b></td>
+            <td>@item.Email</td>
+            <td>@item.Role</td>
+            <td>@(item.IsLockedOut ? "Blocked" : "Active")</td>
+            <td class="text-end">
+                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm">Details</a>
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-success btn-sm">Edit</a>
+                <a asp-action="ResetPassword" asp-route-id="@item.Id" class="btn btn-outline-warning btn-sm">Reset Password</a>
+                @if (item.IsLockedOut)
+                {
+                    <form asp-action="Unblock" asp-route-id="@item.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-success btn-sm">Unblock</button>
+                    </form>
+                }
+                else
+                {
+                    <form asp-action="Block" asp-route-id="@item.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">Block</button>
+                    </form>
+                }
+                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,4 +1,4 @@
-﻿using CropManagement.DAL.Enums;
+using CropManagement.DAL.Enums;
 using System.ComponentModel.DataAnnotations;
 
 
@@ -22,6 +22,10 @@ namespace CropManagement.DAL.Entities
         [MaxLength(100, ErrorMessage = "Contact can't exceed 100 characters")]
         [MinLength(5, ErrorMessage = "Contact must be at least 5 characters")]
         public string Contact { get; set; }
+
+        public decimal? Latitude { get; set; }
+
+        public decimal? Longitude { get; set; }
 
         public List<Distribution>? Distributions { get; set; }
     }

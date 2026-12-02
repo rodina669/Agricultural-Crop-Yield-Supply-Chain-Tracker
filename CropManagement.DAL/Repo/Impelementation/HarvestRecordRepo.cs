@@ -5,7 +5,8 @@ namespace CropManagement.DAL.Repo.Impelementation
 {
     public class HarvestRecordRepo : IHarvestRecordRepo
     {
-        private readonly CropManagementDbContext mang = new CropManagementDbContext();
+        private readonly CropManagementDbContext mang;
+        public HarvestRecordRepo(CropManagementDbContext context) { mang = context; }
 
         public (bool?, string?) Create(HarvestRecord record)
         {

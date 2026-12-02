@@ -1,0 +1,7 @@
+@model CropManagement.BLL.ModelVM.RoleVM
+@{ ViewData["Title"] = "Role Users"; }
+<h1>@Model.Name Users</h1>
+<table class="table table-striped"><thead><tr><th>Full Name</th><th>Email</th></tr></thead><tbody>
+@foreach (var user in Model.Users) { <tr><td>@user.FullName</td><td>@user.Email</td></tr> }
+</tbody></table>
+<a asp-action="Index" class="btn btn-secondary">Back</a>

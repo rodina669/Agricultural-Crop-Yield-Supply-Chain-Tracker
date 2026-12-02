@@ -7,8 +7,8 @@ namespace CropManagement.BLL.Service.Impelementation
 {
     public class DashboardService : IDashboardService
     {
-        // مؤقتًا new زي باقي الـ Services، وهنحوله Constructor Injection لما DI يتفعّل
-        private readonly IDashboardRepo repo = new DashboardRepo();
+        private readonly IDashboardRepo repo;
+        public DashboardService(IDashboardRepo repo) { this.repo = repo; }
 
         private static ChartDataVM ToChart(List<(string Label, decimal Value)> data) => new()
         {

@@ -1,4 +1,4 @@
-﻿
+
 namespace CropManagement.BLL.ModelVM.Crops
 {
     public class DatailsCropVM

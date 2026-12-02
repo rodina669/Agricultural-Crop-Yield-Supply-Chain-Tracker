@@ -7,7 +7,8 @@ namespace CropManagement.DAL.Repo.Impelementation
 {
     public class HomeRepo : IHomeRepo
     {
-        private readonly CropManagementDbContext db = new CropManagementDbContext();
+        private readonly CropManagementDbContext db;
+        public HomeRepo(CropManagementDbContext context) { db = context; }
 
         public int FarmCount() => db.Farms.Count(f => f.IsDelete != true);
         public int CropCount() => db.Crops.Count(c => c.IsDelete != true);

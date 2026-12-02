@@ -480,3 +480,12 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+
+
+
+CropManagement.PL/Keys/
+bin/
+obj/
+.vs/
+*.csproj.user

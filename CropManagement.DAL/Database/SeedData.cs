@@ -1,4 +1,4 @@
-﻿using CropManagement.DAL.Entities;
+using CropManagement.DAL.Entities;
 using CropManagement.DAL.Enums;
 namespace CropManagement.DAL.Database
 {

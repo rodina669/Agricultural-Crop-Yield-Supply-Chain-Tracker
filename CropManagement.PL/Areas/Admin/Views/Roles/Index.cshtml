@@ -1,0 +1,10 @@
+@model IEnumerable<CropManagement.BLL.ModelVM.RoleVM>
+@{ ViewData["Title"] = "Roles"; }
+<div class="page-head"><div><h1 class="page-title">Roles</h1></div><a asp-action="Create" class="btn btn-primary">+ Add Role</a></div>
+@if (TempData["Error"] != null) { <div class="text-danger">@TempData["Error"]</div> }
+<table class="table table-striped"><thead><tr><th>Name</th><th></th></tr></thead><tbody>
+@foreach (var role in Model)
+{
+    <tr><td>@role.Name</td><td class="text-end"><a asp-action="Details" asp-route-id="@role.Id" class="btn btn-outline-secondary btn-sm">Users</a><form asp-action="Delete" asp-route-id="@role.Id" method="post" class="d-inline"><button type="submit" class="btn btn-outline-danger btn-sm">Delete</button></form></td></tr>
+}
+</tbody></table>

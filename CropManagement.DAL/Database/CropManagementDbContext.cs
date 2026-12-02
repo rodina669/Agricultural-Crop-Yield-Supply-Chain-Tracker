@@ -1,15 +1,16 @@
-﻿using CropManagement.DAL.Entities;
+using CropManagement.DAL.Entities;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace CropManagement.DAL.Database
 {
-    public class CropManagementDbContext:DbContext
+    public class CropManagementDbContext : IdentityDbContext<ApplicationUser>
     {
-       
-           protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+            public CropManagementDbContext(DbContextOptions<CropManagementDbContext> options)
+                : base(options)
             {
-                optionsBuilder.UseSqlServer("Server=(localdb)\\MSSQLLocalDB;Database=CropManagement;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=true");
             }
+
             public DbSet<Farm> Farms { get; set; }
 
             public DbSet<Crop> Crops { get; set; }
@@ -22,6 +23,7 @@ namespace CropManagement.DAL.Database
 
             public DbSet<Distribution> Distributions { get; set; }
             public DbSet<ApprovalRequest> ApprovalRequests { get; set; }
+            public DbSet<Notification> Notifications { get; set; }
         
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -37,6 +39,10 @@ namespace CropManagement.DAL.Database
             modelBuilder.Entity<Farm>().Property(e => e.Area).HasPrecision(18, 2);
             modelBuilder.Entity<HarvestRecord>().Property(e => e.Quantity).HasPrecision(18, 2);
             modelBuilder.Entity<Distribution>().Property(e => e.Quantity).HasPrecision(18, 2);
+            modelBuilder.Entity<Farm>().Property(e => e.Latitude).HasPrecision(18, 6);
+            modelBuilder.Entity<Farm>().Property(e => e.Longitude).HasPrecision(18, 6);
+            modelBuilder.Entity<Distributor>().Property(e => e.Latitude).HasPrecision(18, 6);
+            modelBuilder.Entity<Distributor>().Property(e => e.Longitude).HasPrecision(18, 6);
         }
 
         public override int SaveChanges(bool acceptAllChangesOnSuccess)

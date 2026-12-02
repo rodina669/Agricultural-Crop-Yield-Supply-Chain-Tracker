@@ -1,4 +1,4 @@
-﻿using CropManagement.DAL.Enums;
+using CropManagement.DAL.Enums;
 using System.ComponentModel.DataAnnotations;
 
 namespace CropManagement.BLL.ModelVM.CareOperationVM

@@ -1,6 +1,5 @@
 using CropManagement.BLL.ModelVM.HarvestRecordVM;
 using CropManagement.BLL.Service.Abstraction;
-using CropManagement.BLL.Service.Impelementation;
 using CropManagement.DAL.Database;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -9,8 +8,14 @@ namespace CropManagement.PL.Controllers
 {
     public class HarvestRecordsController : Controller
     {
-        private readonly IHarvestRecordService harvestRecordService = new HarvestRecordService();
-        private readonly CropManagementDbContext context = new CropManagementDbContext();
+        private readonly IHarvestRecordService harvestRecordService;
+        private readonly CropManagementDbContext context;
+
+        public HarvestRecordsController(IHarvestRecordService harvestRecordService, CropManagementDbContext context)
+        {
+            this.harvestRecordService = harvestRecordService;
+            this.context = context;
+        }
 
         // 1. صفحة عرض كل سجلات الحصاد (Index)
         public IActionResult Index()

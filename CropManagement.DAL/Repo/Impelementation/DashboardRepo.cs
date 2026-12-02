@@ -7,7 +7,8 @@ namespace CropManagement.DAL.Repo.Impelementation
 {
     public class DashboardRepo : IDashboardRepo
     {
-        private readonly CropManagementDbContext db = new CropManagementDbContext();
+        private readonly CropManagementDbContext db;
+        public DashboardRepo(CropManagementDbContext context) { db = context; }
 
         public int FarmCount() => db.Farms.Count(f => f.IsDelete != true);
 

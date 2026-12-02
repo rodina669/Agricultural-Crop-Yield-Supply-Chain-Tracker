@@ -1,4 +1,4 @@
-﻿@{
+@{
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var area = ViewContext.RouteData.Values["area"]?.ToString();
     bool isAuth = User.Identity?.IsAuthenticated ?? false;
@@ -49,6 +49,8 @@
             {
                 <div class="nav-label">Administration</div>
                 <a class="@(area == "Admin" ? "active" : "")" href="/Admin/Dashboard"><span>Admin Dashboard</span></a>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index"><span>Users</span></a>
+                <a asp-area="Admin" asp-controller="Roles" asp-action="Index"><span>Roles</span></a>
             }
         </nav>
         <div class="sb-card">
@@ -59,6 +61,7 @@
             <button type="button" class="collapse-btn" id="collapseBtn" title="Collapse sidebar"><span>Collapse</span></button>
             @if (isAuth)
             {
+                <a asp-area="" asp-controller="Account" asp-action="ChangePassword" title="Change password" style="flex:1"><span>Change password</span></a>
                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" style="flex:1;display:flex">
                     <button type="submit" title="Sign out" style="flex:1"><span>Sign out</span></button>
                 </form>

@@ -1,39 +1,49 @@
 @model CropManagement.BLL.ModelVM.HarvestRecordVM.DetailsHarvestRecordVM
-
 @{
     ViewData["Title"] = "Harvest Record Details";
 }
 
-<div class="container mt-4">
-    <h2>Harvest Record Details</h2>
-    <hr />
-
-    <div class="card col-md-6">
-        <div class="card-body">
-            <dl class="row mb-0">
-                <dt class="col-sm-4">ID</dt>
-                <dd class="col-sm-8">@Model.ID</dd>
-
-                <dt class="col-sm-4">Harvest Date</dt>
-                <dd class="col-sm-8">@Model.HarvestDate.ToString("yyyy-MM-dd")</dd>
-
-                <dt class="col-sm-4">Quantity</dt>
-                <dd class="col-sm-8">@Model.Quantity</dd>
-
-                <dt class="col-sm-4">Unit</dt>
-                <dd class="col-sm-8">@Model.Unit</dd>
-
-                <dt class="col-sm-4">Crop</dt>
-                <dd class="col-sm-8">@Model.CropType</dd>
-
-                <dt class="col-sm-4">Farm</dt>
-                <dd class="col-sm-8">@(Model.FarmName ?? "N/A")</dd>
-            </dl>
-        </div>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Harvest Records</a> / Harvest #@Model.ID</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="harvest"></i></span>Harvest #@Model.ID</h1>
+        <p class="page-sub">@Model.CropType &middot; @Model.HarvestDate.ToString("MMMM dd, yyyy")</p>
     </div>
+    <div class="head-actions">
+        <a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a class="btn btn-light" asp-controller="Traceability" asp-action="Index" asp-route-harvestId="@Model.ID"><i data-ic="trace" class="ic sm"></i> Trace product</a>
+        }
+        <a data-modal class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.ID"><i data-ic="edit" class="ic sm"></i> Edit</a>
+        <a data-modal class="btn btn-danger" asp-action="Delete" asp-route-id="@Model.ID"><i data-ic="trash" class="ic sm"></i> Delete</a>
+    </div>
+</div>
 
-    <div class="mt-3">
-        <a asp-action="Edit" asp-route-id="@Model.ID" class="btn btn-warning">Edit</a>
-        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+<div class="card">
+    <div class="card-body">
+        <div class="det-imgs">
+            <img src="~/images/demo/@Model.ImageName" alt="Selected harvest image">
+            <img src="~/images/sprayer.jpg" alt="Farm equipment">
+        </div>
+        <div class="det-title">
+            <div><h4>@Model.CropType harvest</h4><small>@(Model.FarmName ?? "Unknown farm")</small></div>
+            <span class="badge b-green">Recorded</span>
+        </div>
+        <div class="det-list">
+            <div class="det-item"><small>Harvest date</small><div>@Model.HarvestDate.ToString("yyyy-MM-dd")</div></div>
+            <div class="det-item"><small>Quantity</small><div>@Model.Quantity.ToString("N2") @Model.Unit</div></div>
+            <div class="det-item"><small>Crop</small><div>@Model.CropType</div></div>
+            <div class="det-item"><small>Farm</small><div>@(Model.FarmName ?? "—")</div></div>
+        </div>
+        <div class="rel">
+            <h5><i data-ic="truck" class="ic sm"></i> Distribution</h5>
+            <div class="rel-list">
+                <a class="rel-item" asp-controller="Distributions" asp-action="Index">
+                    <span><b>Distributions for harvests</b><br><small>See where harvested quantities were delivered</small></span>
+                    <i data-ic="chevRight" class="ic sm"></i>
+                </a>
+            </div>
+        </div>
     </div>
 </div>

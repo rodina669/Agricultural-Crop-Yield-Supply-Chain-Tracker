@@ -23,7 +23,8 @@ namespace CropManagement.BLL.Service.Impelementation
                 Id = d.ID,
                 Name = d.Name,
                 Type = d.Type,
-                Contact = d.Contact
+                Contact = d.Contact,
+                ImageName = d.ImageName
             }).ToList();
         }
 
@@ -31,7 +32,7 @@ namespace CropManagement.BLL.Service.Impelementation
         {
             var d = await _repo.GetByIdAsync(id);
             if (d == null) return null;
-            return new DistributorVM { Id = d.ID, Name = d.Name, Type = d.Type, Contact = d.Contact };
+            return new DistributorVM { Id = d.ID, Name = d.Name, Type = d.Type, Contact = d.Contact, ImageName = d.ImageName };
         }
 
         public async Task<DistributorDetailsVM?> GetDetailsAsync(int id)
@@ -45,6 +46,7 @@ namespace CropManagement.BLL.Service.Impelementation
                 Name = d.Name,
                 Type = d.Type,
                 Contact = d.Contact,
+                ImageName = d.ImageName,
                 Distributions = (d.Distributions ?? new List<Distribution>())
                     .Select(x => new DistributionRowVM
                     {
@@ -56,26 +58,35 @@ namespace CropManagement.BLL.Service.Impelementation
             };
         }
 
-        public async Task CreateAsync(DistributorVM vm)
+        public async Task<(bool Success, string? Error)> CreateAsync(DistributorVM vm)
         {
+            if (!RecordImageCatalog.IsAllowed("Distributor", vm.ImageName))
+                return (false, "Choose a distributor image from the available options.");
+
             await _repo.AddAsync(new Distributor
             {
                 Name = vm.Name,
                 Type = vm.Type!.Value,
-                Contact = vm.Contact
+                Contact = vm.Contact,
+                ImageName = vm.ImageName
             });
+            return (true, null);
         }
 
-        public async Task<bool> UpdateAsync(DistributorVM vm)
+        public async Task<(bool Success, string? Error)> UpdateAsync(DistributorVM vm)
         {
+            if (!RecordImageCatalog.IsAllowed("Distributor", vm.ImageName))
+                return (false, "Choose a distributor image from the available options.");
+
             var existing = await _repo.GetByIdAsync(vm.Id);
-            if (existing == null) return false;
+            if (existing == null) return (false, "Distributor not found.");
 
             existing.Name = vm.Name;
             existing.Type = vm.Type!.Value;
             existing.Contact = vm.Contact;
+            existing.ImageName = vm.ImageName;
             await _repo.SaveChangesAsync();
-            return true;
+            return (true, null);
         }
 
         public async Task<(bool Success, string? Error)> DeleteAsync(int id)

@@ -1,48 +1,103 @@
 @model IEnumerable<CropManagement.BLL.ModelVM.UserManagementVM>
-@{ ViewData["Title"] = "Users"; }
+@{
+    ViewData["Title"] = "Users";
+    var items = Model.ToList();
+    var q = ViewBag.Q as string;
+    int page = ViewBag.Page ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int total = ViewBag.Total ?? items.Count;
+    string PageUrl(int p) => Url.Action("Index", new { q, page = p }) ?? "#";
+    int from = total == 0 ? 0 : ((page - 1) * 8) + 1;
+    int to = Math.Min(page * 8, total);
+}
 
 <div class="page-head">
     <div>
         <div class="crumbs"><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin</a> / Users</div>
-        <h1 class="page-title">Users</h1>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="user"></i></span>Users</h1>
+        <p class="page-sub">Manage AgriChain accounts, roles, access and passwords.</p>
     </div>
-    <a asp-action="Create" class="btn btn-primary">+ Add User</a>
+    <div class="head-actions">
+        <a asp-action="ExportCsv" class="btn btn-light"><i data-ic="download" class="ic sm"></i> Export CSV</a>
+        <a asp-action="Create" class="btn btn-primary"><i data-ic="plus" class="ic sm"></i> Add User</a>
+    </div>
 </div>
 
-@if (TempData["Error"] != null) { <div class="text-danger">@TempData["Error"]</div> }
-@if (TempData["Success"] != null) { <div class="text-success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
 
-<table class="table table-striped align-middle">
-    <thead><tr><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th class="text-end"></th></tr></thead>
-    <tbody>
-    @foreach (var item in Model)
+<div class="mini-stats stats-3">
+    <div class="card mini"><span class="m-ic"><i data-ic="user"></i></span><div><b>@total</b><small>Accounts</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="shield"></i></span><div><b>@items.Count(u => u.Role == "Admin")</b><small>Admins (page)</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="user"></i></span><div><b>@items.Count(u => u.Role == "Employee")</b><small>Employees (page)</small></div></div>
+</div>
+
+<div class="card list-card">
+    <form method="get" asp-action="Index" class="toolbar">
+        <div class="tb-search">
+            <i data-ic="search" class="ic"></i>
+            <label class="sr-only" for="listQ">Search users</label>
+            <input id="listQ" type="search" name="q" value="@q" placeholder="Search name, email or role...">
+        </div>
+        <button type="submit" class="btn btn-light btn-sm"><i data-ic="search" class="ic sm"></i> Search</button>
+        @if (!string.IsNullOrWhiteSpace(q))
+        {
+            <a class="btn btn-light btn-sm" asp-action="Index"><i data-ic="x" class="ic sm"></i> Clear</a>
+        }
+        <span class="toolbar-note">Showing @from&ndash;@to of @total</span>
+    </form>
+
+    @if (items.Count == 0)
     {
-        <tr>
-            <td><b>@item.FullName</b></td>
-            <td>@item.Email</td>
-            <td>@item.Role</td>
-            <td>@(item.IsLockedOut ? "Blocked" : "Active")</td>
-            <td class="text-end">
-                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-secondary btn-sm">Details</a>
-                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-success btn-sm">Edit</a>
-                <a asp-action="ResetPassword" asp-route-id="@item.Id" class="btn btn-outline-warning btn-sm">Reset Password</a>
-                @if (item.IsLockedOut)
-                {
-                    <form asp-action="Unblock" asp-route-id="@item.Id" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-outline-success btn-sm">Unblock</button>
-                    </form>
-                }
-                else
-                {
-                    <form asp-action="Block" asp-route-id="@item.Id" method="post" class="d-inline">
-                        <button type="submit" class="btn btn-outline-danger btn-sm">Block</button>
-                    </form>
-                }
-                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
-                    <button type="submit" class="btn btn-outline-danger btn-sm">Delete</button>
-                </form>
-            </td>
-        </tr>
+        <div class="empty"><div class="e-ic"><i data-ic="user"></i></div><b>No users found</b><span>Try another search or add a new user.</span></div>
     }
-    </tbody>
-</table>
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th style="text-align:right">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var item in items)
+                {
+                    <tr>
+                        <td class="td-main" data-label="User">
+                            <div class="cell-main">
+                                <span class="avatar">@(item.FullName.Length >= 2 ? item.FullName.Substring(0, 2).ToUpper() : item.FullName.ToUpper())</span>
+                                <span><b>@item.FullName</b><small>@item.Role account</small></span>
+                            </div>
+                        </td>
+                        <td data-label="Email"><span class="with-ic"><i data-ic="mail" class="ic sm"></i>@item.Email</span></td>
+                        <td data-label="Role"><span class="badge @(item.Role == "Admin" ? "b-amber" : "b-blue")">@item.Role</span></td>
+                        <td data-label="Status"><span class="badge @(item.IsLockedOut ? "b-red" : "b-green")">@(item.IsLockedOut ? "Blocked" : "Active")</span></td>
+                        <td class="td-act" data-label="Actions">
+                            <div class="actions">
+                                <a data-modal class="act v" asp-action="Details" asp-route-id="@item.Id" title="Details"><i data-ic="eye"></i></a>
+                                <a data-modal class="act e" asp-action="Edit" asp-route-id="@item.Id" title="Edit"><i data-ic="edit"></i></a>
+                                <a data-modal class="act e" asp-action="ResetPassword" asp-route-id="@item.Id" title="Reset password"><i data-ic="key"></i></a>
+                                <a data-modal class="act d" asp-action="Delete" asp-route-id="@item.Id" title="Delete"><i data-ic="trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <span>Page @(page) of @(totalPages)</span>
+            <div class="pg">
+                <a class="@(page <= 1 ? "disabled" : "")" href="@PageUrl(page - 1)"><i data-ic="chevLeft" class="ic sm"></i></a>
+                @for (int p = 1; p <= totalPages; p++)
+                {
+                    <a class="@(p == page ? "on" : "")" href="@PageUrl(p)">@p</a>
+                }
+                <a class="@(page >= totalPages ? "disabled" : "")" href="@PageUrl(page + 1)"><i data-ic="chevRight" class="ic sm"></i></a>
+            </div>
+        </div>
+    }
+</div>

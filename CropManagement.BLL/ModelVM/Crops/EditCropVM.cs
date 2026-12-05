@@ -14,5 +14,7 @@ namespace CropManagement.BLL.ModelVM.Crops
         public DateTime ExpectedHarvestDate { get; set; }
         [Required(ErrorMessage = "Growth stage is required")]
         public GrowthStage GrowthStage { get; set; }
+
+        public string ImageName { get; set; } = "wheat.jpg";
     }
 }

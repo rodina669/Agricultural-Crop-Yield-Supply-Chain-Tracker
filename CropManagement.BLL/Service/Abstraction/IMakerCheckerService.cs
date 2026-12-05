@@ -14,8 +14,9 @@ namespace CropManagement.BLL.Service.Abstraction
             string makerUserId,
             string? makerUserName);
 
-        Task<List<ApprovalRequestVM>> GetPendingRequestsAsync();
+        Task<List<ApprovalRequestVM>> GetAllRequestsAsync();
         Task<List<ApprovalRequestVM>> GetMyRequestsAsync(string makerUserId);
+        Task<int> GetPendingFarmRequestCountAsync();
         Task<ApprovalRequestVM?> GetRequestByIdAsync(int id);
         Task<(bool, string?)> ApproveRequestAsync(int requestId, string checkerUserId, string? checkerUserName);
         Task<(bool, string?)> RejectRequestAsync(int requestId, string checkerUserId, string? checkerUserName, string? reason);

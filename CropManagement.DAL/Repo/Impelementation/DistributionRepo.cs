@@ -18,7 +18,7 @@ namespace CropManagement.DAL.Repo.Impelementation
         {
             return _context.Distributions
                 .Include(d => d.Distributor)
-                .Include(d => d.HarvestRecord).ThenInclude(h => h.Crop)
+                .Include(d => d.HarvestRecord).ThenInclude(h => h.Crop).ThenInclude(c => c.Farm)
                 .Include(d => d.HarvestRecord).ThenInclude(h => h.Distributions)
                 .AsNoTrackingWithIdentityResolution();
         }

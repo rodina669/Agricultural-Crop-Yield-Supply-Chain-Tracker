@@ -1,31 +1,37 @@
-
 @model DeleteFarmVM
-<form asp-controller="Farm" asp-action="SaveDelete" asp-route-id="@ViewBag.FarmId" method="post">
-    <div class="form-group">
-        <label for="exampleInputName">Name</label>
-        <input type="text" asp-for="Name" class="form-control" id="exampleInputName" aria-describedby="namelHelp">
-        <small id="nameHelp" class="form-text text-muted">We'll never share your Name with anyone else.</small>
-        <span asp-validation-for="Name" class="text-danger" role="alert"></span>
-    </div>
-    <div class="form-group">
-        <label for="exampleInputLocation">Location</label>
-        <input type="text" asp-for="Location" class="form-control" id="exampleInputLocation" aria-describedby="LocationHelp">
-        <small id="LocationHelp" class="form-text text-muted">We'll never share your Location with anyone else.</small>
-        <span asp-validation-for="Location" class="text-danger" role="alert"></span>
-    </div>
-    <div class="form-group">
-        <label for="exampleInputArea">Area</label>
-        <input type="number" step="any" asp-for="Area" class="form-control" id="exampleInputArea" aria-describedby="AreaHelp">
-        <small id="AreaHelp" class="form-text text-muted">We'll never share your Area with anyone else.</small>
-        <span asp-validation-for="Area" class="text-danger" role="alert"></span>
-    </div>
-    <div class="form-group">
-        <label for="exampleInputOwner">Owner</label>
-        <input type="text" asp-for="Owner" class="form-control" id="exampleInputOwner" aria-describedby="OwnerHelp">
-        <small id="OwnerHelp" class="form-text text-muted">We'll never share your Owner with anyone else.</small>
-        <span asp-validation-for="Owner" class="text-danger"></span>
+@{
+    ViewData["Title"] = "Delete Farm";
+    var farmId = ViewBag.FarmId;
+    bool isAdmin = User.IsInRole("Admin");
+}
 
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Farms</a> / @(isAdmin ? "Delete" : "Request Delete")</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="trash"></i></span>@(isAdmin ? "Delete Farm" : "Request Farm Deletion")</h1>
+        <p class="page-sub">@(isAdmin ? "This action is permanent." : "An administrator must approve the deletion before it is applied.")</p>
     </div>
-    <button type="submit" class="text-bg-dark">Delete</button>
-     <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="head-actions"><a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a></div>
+</div>
+
+<form asp-controller="Farm" asp-action="SaveDelete" asp-route-id="@farmId" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        <div class="confirm" style="padding:8px 0 20px">
+            <div class="c-ic"><i data-ic="alert"></i></div>
+            <h4>Are you sure?</h4>
+            <p>@(isAdmin ? "Deleting this farm hides it from the application. Records linked to it may block the operation." : "The deletion request will be reviewed by an administrator.")</p>
+            <span class="rec">@Model.Name &middot; @Model.Location</span>
+        </div>
+        <div class="det-list">
+            <div class="det-item"><small>Farm name</small><div>@Model.Name</div></div>
+            <div class="det-item"><small>Location</small><div>@Model.Location</div></div>
+            <div class="det-item"><small>Area</small><div>@Model.Area.ToString("N2") feddan</div></div>
+            <div class="det-item"><small>Owner</small><div>@Model.Owner</div></div>
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-danger"><i data-ic="trash" class="ic sm"></i> @(isAdmin ? "Delete farm" : "Submit deletion request")</button>
+            <a class="btn btn-light" asp-action="Index" data-pclose>Cancel</a>
+        </div>
+    </div>
 </form>

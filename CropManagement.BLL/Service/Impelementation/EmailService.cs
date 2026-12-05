@@ -1,48 +1,52 @@
 using CropManagement.BLL.Service.Abstraction;
-using Microsoft.Extensions.Configuration;
-using System.Net;
-using System.Net.Mail;
+using CropManagement.BLL.Settings;
+using MailKit;
+using MailKit.Net.Smtp;
+using MailKit.Security;
+using Microsoft.Extensions.Options;
+using MimeKit;
 
 namespace CropManagement.BLL.Service.Impelementation
 {
     public class EmailService : IEmailService
     {
-        private readonly IConfiguration _configuration;
+        private readonly EmailSettings _settings;
 
-        public EmailService(IConfiguration configuration)
+        public EmailService(IOptions<EmailSettings> settings)
         {
-            _configuration = configuration;
+            _settings = settings.Value;
         }
 
         public async Task SendAsync(string to, string subject, string body)
         {
-            var host = _configuration["Email:SmtpHost"];
-            var portText = _configuration["Email:SmtpPort"];
-            var from = _configuration["Email:From"];
-            var username = _configuration["Email:Username"];
-            var password = _configuration["Email:Password"];
-
-            if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(portText)
-                || string.IsNullOrWhiteSpace(from) || string.IsNullOrWhiteSpace(username)
-                || string.IsNullOrWhiteSpace(password))
+            if (string.IsNullOrWhiteSpace(_settings.Host) || _settings.Port <= 0
+                || string.IsNullOrWhiteSpace(_settings.Username) || string.IsNullOrWhiteSpace(_settings.Password))
             {
-                // Email not configured (dev machine): skip silently instead of breaking the request.
                 return;
             }
 
             try
             {
-                using var client = new SmtpClient(host, int.Parse(portText))
+                var message = new MimeMessage();
+                var fromName = string.IsNullOrWhiteSpace(_settings.FromName) ? "Crop Management" : _settings.FromName;
+                message.From.Add(new MailboxAddress(fromName, _settings.Username));
+                message.To.Add(MailboxAddress.Parse(to));
+                message.Subject = subject;
+
+                var builder = new BodyBuilder
                 {
-                    EnableSsl = true,
-                    Credentials = new NetworkCredential(username, password)
+                    HtmlBody = body
                 };
-                using var message = new MailMessage(from, to, subject, body);
-                await client.SendMailAsync(message);
+                message.Body = builder.ToMessageBody();
+
+                using var client = new SmtpClient();
+                await client.ConnectAsync(_settings.Host, _settings.Port, SecureSocketOptions.StartTls);
+                await client.AuthenticateAsync(_settings.Username, _settings.Password);
+                await client.SendAsync(message);
+                await client.DisconnectAsync(true);
             }
             catch (Exception ex)
             {
-                // A failed email must never fail user creation / blocking.
                 Console.WriteLine($"[Email] failed: {ex.Message}");
             }
         }

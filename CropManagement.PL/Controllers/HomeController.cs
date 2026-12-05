@@ -1,20 +1,29 @@
 using System.Diagnostics;
 using CropManagement.BLL.Service.Abstraction;
 using CropManagement.PL.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CropManagement.PL.Controllers
 {
+    [Authorize(Roles = "Admin,Employee")]
     public class HomeController : Controller
     {
         private readonly IHomeService service;
-        public HomeController(IHomeService service) { this.service = service; }
+        public HomeController(IHomeService service)
+        {
+            this.service = service;
+        }
 
         public IActionResult Index()
         {
+            if (User.IsInRole("Admin"))
+                return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+
             return View(service.GetHome());
         }
 
+        [AllowAnonymous]
         public IActionResult Privacy()
         {
             return View();

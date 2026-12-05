@@ -1,45 +1,183 @@
 @model List<GetAllCropVM>
-
 @{
-    ViewData["Title"] = "Crops List";
+    ViewData["Title"] = "Crops";
+    var q = ViewBag.Q as string;
+    var stage = ViewBag.Stage as GrowthStage?;
+    int page = ViewBag.Page ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int total = ViewBag.Total ?? Model.Count;
+    string view = ViewBag.View ?? "cards";
+    bool isAdmin = User.IsInRole("Admin");
+    int inProgress = ViewBag.InProgress ?? 0;
+    int growing = ViewBag.Growing ?? 0;
+    int ready = ViewBag.Ready ?? 0;
+    int harvested = ViewBag.Harvested ?? 0;
+    int farmCount = ViewBag.FarmCount ?? 0;
+    var stages = Enum.GetValues<GrowthStage>();
+    string PageUrl(int p) => Url.Action("Index", new { q, stage = stage?.ToString(), page = p, view }) ?? "#";
+    string ViewUrl(string mode) => Url.Action("Index", new { q, stage = stage?.ToString(), page, view = mode }) ?? "#";
+    int from = total == 0 ? 0 : ((page - 1) * 8) + 1;
+    int to = Math.Min(page * 8, total);
+    string StageClass(GrowthStage s) => s switch
+    {
+        GrowthStage.Harvested => "b-gray",
+        GrowthStage.ReadyToHarvest => "b-green",
+        GrowthStage.Flowering => "b-amber",
+        GrowthStage.Growing => "b-lime",
+        _ => "b-blue"
+    };
 }
+
+<div class="page-head">
+    <div>
+        <div class="crumbs">
+            @if (isAdmin)
+            {
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a>
+            }
+            else
+            {
+                <a asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+            }
+            / Crops
+        </div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="crop"></i></span>Crops Management</h1>
+        <p class="page-sub">Track crop type, planting dates, growth stage and farm.</p>
+    </div>
+    <div class="head-actions">
+        @if (isAdmin)
+        {
+            <a class="btn btn-light" asp-action="ExportCsv" asp-route-q="@q" asp-route-stage="@stage"><i data-ic="download" class="ic sm"></i> Export CSV</a>
+        }
+        <a data-modal class="btn btn-primary" asp-action="Create"><i data-ic="plus" class="ic sm"></i> Add Crop</a>
+    </div>
+</div>
 
 @if (ViewBag.ErrorMessage != null)
 {
     <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Crops</h2>
-    <a class="btn btn-success" asp-controller="Crop" asp-action="Create">+ Add Crop</a>
+<div class="mini-stats stats-3">
+    <div class="card mini"><span class="m-ic"><i data-ic="crop"></i></span><div><b>@total</b><small>Crops</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="sun"></i></span><div><b>@growing</b><small>Growing</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="harvest"></i></span><div><b>@ready</b><small>Ready to Harvest</small></div></div>
 </div>
 
-<div class="border rounded-3 overflow-auto">
-    <table class="table table-striped mb-0">
-        <thead>
-            <tr>
-                <th scope="col">Crop Type</th>
-                <th scope="col">Planting Date</th>
-                <th scope="col">Expected Harvest Date</th>
-                <th scope="col">Growth Stage</th>
-                <th scope="col"></th>
-            </tr>
-        </thead>
-        <tbody>
+<div class="card list-card">
+    <form method="get" asp-action="Index" class="toolbar">
+        <input type="hidden" name="view" value="@view">
+        <div class="tb-search">
+            <i data-ic="search" class="ic"></i>
+            <label class="sr-only" for="listQ">Search crops</label>
+            <input id="listQ" type="search" name="q" value="@q" placeholder="Search crop type...">
+        </div>
+        <label class="sr-only" for="stageFilter">Growth stage</label>
+        <select id="stageFilter" class="sel" name="stage" data-autosubmit>
+            <option value="">All growth stages</option>
+            @foreach (var s in stages)
+            {
+                if (stage == s) { <option value="@s" selected>@s</option> }
+                else { <option value="@s">@s</option> }
+            }
+        </select>
+        <button type="submit" class="btn btn-light btn-sm"><i data-ic="search" class="ic sm"></i> Filter</button>
+        @if (!string.IsNullOrWhiteSpace(q) || stage.HasValue)
+        {
+            <a class="btn btn-light btn-sm" asp-action="Index" asp-route-view="@view"><i data-ic="x" class="ic sm"></i> Reset</a>
+        }
+        <div class="seg" role="group" aria-label="View mode">
+            <a class="@(view == "cards" ? "on" : "")" href="@ViewUrl("cards")" aria-label="Card view"><i data-ic="grid" class="ic sm"></i></a>
+            <a class="@(view == "table" ? "on" : "")" href="@ViewUrl("table")" aria-label="Table view"><i data-ic="list" class="ic sm"></i></a>
+        </div>
+    </form>
+
+    @if (Model.Count == 0)
+    {
+        <div class="empty">
+            <div class="e-ic"><i data-ic="crop"></i></div>
+            <b>No crops found</b>
+            <span>@(string.IsNullOrWhiteSpace(q) && !stage.HasValue ? "Add a crop to start recording care operations and harvests." : "Try changing the search or growth-stage filter.")</span>
+        </div>
+    }
+    else if (view == "cards")
+    {
+        <div class="tiles">
             @foreach (var item in Model)
             {
-                <tr>
-                    <th scope="row">@item.CropType</th>
-                    <td>@item.PlantingDate.ToString("yyyy-MM-dd")</td>
-                    <td>@item.ExpectedHarvestDate.ToString("yyyy-MM-dd")</td>
-                    <td>@item.GrowthStage</td>
-                    <td class="text-end">
-                        <a class="btn btn-sm btn-outline-secondary" asp-controller="Crop" asp-action="Details" asp-route-id="@item.ID">Details</a>
-                        <a class="btn btn-sm btn-outline-success" asp-controller="Crop" asp-action="Edit" asp-route-id="@item.ID">Edit</a>
-                        <a class="btn btn-sm btn-outline-danger" asp-controller="Crop" asp-action="Delete" asp-route-id="@item.ID">Delete</a>
-                    </td>
-                </tr>
+                <article class="tile">
+                    <div class="tile-img">
+                        <a data-modal asp-action="Details" asp-route-id="@item.ID" tabindex="-1" aria-hidden="true">
+                            <img src="~/images/demo/@item.ImageName" alt="" loading="lazy">
+                        </a>
+                        <span class="badge @StageClass(item.GrowthStage)">@item.GrowthStage</span>
+                    </div>
+                    <div class="tile-body">
+                        <h4>@item.CropType</h4>
+                        <div class="tile-meta">
+                            <span><i data-ic="farm" class="ic sm"></i>@(string.IsNullOrWhiteSpace(item.FarmName) ? "—" : item.FarmName)</span>
+                            <span><i data-ic="calendar" class="ic sm"></i>@item.PlantingDate.ToString("MMM dd, yyyy")</span>
+                            <span><i data-ic="harvest" class="ic sm"></i>@item.ExpectedHarvestDate.ToString("MMM dd, yyyy")</span>
+                            <span><i data-ic="crop" class="ic sm"></i>Crop #@item.ID</span>
+                        </div>
+                        <div class="tile-foot">
+                            <small class="muted">@item.GrowthStage</small>
+                            <div class="actions">
+                                <a data-modal class="act v" asp-action="Details" asp-route-id="@item.ID" title="View details"><i data-ic="eye"></i></a>
+                                <a data-modal class="act e" asp-action="Edit" asp-route-id="@item.ID" title="Edit"><i data-ic="edit"></i></a>
+                                <a data-modal class="act d" asp-action="Delete" asp-route-id="@item.ID" title="Delete"><i data-ic="trash"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
             }
-        </tbody>
-    </table>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Crop</th><th>Farm</th><th>Planting date</th><th>Expected harvest</th><th>Growth stage</th><th class="th-right">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="td-main" data-label="Crop">
+                            <div class="cell-main">
+                                <img class="thumb" src="~/images/demo/@item.ImageName" alt="">
+                                <span><b>@item.CropType</b><small>Crop #@item.ID</small></span>
+                            </div>
+                        </td>
+                        <td data-label="Farm">@(string.IsNullOrWhiteSpace(item.FarmName) ? "—" : item.FarmName)</td>
+                        <td data-label="Planting date"><span class="with-ic"><i data-ic="calendar" class="ic sm"></i>@item.PlantingDate.ToString("yyyy-MM-dd")</span></td>
+                        <td data-label="Expected harvest">@item.ExpectedHarvestDate.ToString("yyyy-MM-dd")</td>
+                        <td data-label="Growth stage"><span class="badge @StageClass(item.GrowthStage)">@item.GrowthStage</span></td>
+                        <td class="td-act" data-label="Actions">
+                            <div class="actions">
+                                <a data-modal class="act v" asp-action="Details" asp-route-id="@item.ID" title="View details"><i data-ic="eye"></i></a>
+                                <a data-modal class="act e" asp-action="Edit" asp-route-id="@item.ID" title="Edit"><i data-ic="edit"></i></a>
+                                <a data-modal class="act d" asp-action="Delete" asp-route-id="@item.ID" title="Delete"><i data-ic="trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (Model.Count > 0)
+    {
+        <div class="pager">
+            <span>Showing <b>@from&ndash;@to</b> of <b>@total</b> crops</span>
+            <div class="pg">
+                <a class="@(page <= 1 ? "disabled" : "")" href="@PageUrl(page - 1)" aria-label="Previous page"><i data-ic="chevLeft" class="ic sm"></i></a>
+                @for (int p = 1; p <= totalPages; p++)
+                {
+                    <a class="@(p == page ? "on" : "")" href="@PageUrl(p)">@p</a>
+                }
+                <a class="@(page >= totalPages ? "disabled" : "")" href="@PageUrl(page + 1)" aria-label="Next page"><i data-ic="chevRight" class="ic sm"></i></a>
+            </div>
+        </div>
+    }
 </div>

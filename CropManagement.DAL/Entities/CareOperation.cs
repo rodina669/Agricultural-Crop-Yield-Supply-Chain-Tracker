@@ -4,7 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace CropManagement.DAL.Entities
 {
-    public class CareOperation: AdminConfiguration
+    public class CareOperation : AdminConfiguration
     {
         [Key]
         public int ID { get; set; }
@@ -22,6 +22,6 @@ namespace CropManagement.DAL.Entities
         [ForeignKey("Crop")]
         public int CropId { get; set; }
 
-        public Crop Crop { get; set; }
+        public Crop Crop { get; set; } = null!;
     }
 }

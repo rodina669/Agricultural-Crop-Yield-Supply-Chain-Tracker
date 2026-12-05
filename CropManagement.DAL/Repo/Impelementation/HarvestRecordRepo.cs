@@ -115,6 +115,7 @@ namespace CropManagement.DAL.Repo.Impelementation
                 result.HarvestDate = newRecord.HarvestDate;
                 result.Quantity = newRecord.Quantity;
                 result.Unit = newRecord.Unit;
+                result.ImageName = newRecord.ImageName;
 
                 mang.SaveChanges();
                 return (false, null);

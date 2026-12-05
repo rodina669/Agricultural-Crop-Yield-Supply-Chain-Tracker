@@ -11,7 +11,12 @@ namespace CropManagement.BLL.Service.Impelementation
             {
                 if (farmVM == null)
                     return (true, "Please enter farm data.");
-                Farm farm = new Farm(farmVM.Name, farmVM.Location, farmVM.Area, farmVM.Owner);
+                if (!RecordImageCatalog.IsAllowed("Farm", farmVM.ImageName))
+                    return (true, "Choose a farm image from the available options.");
+                Farm farm = new Farm(farmVM.Name, farmVM.Location, farmVM.Area, farmVM.Owner)
+                {
+                    ImageName = farmVM.ImageName
+                };
                 var result = repo.Creat(farm);
                 return (result);
             }
@@ -26,10 +31,10 @@ namespace CropManagement.BLL.Service.Impelementation
         {
             try
             {
-     
+
                 if (deleteFarm == null || Id <= 0)
                     return (true, "Invalid farm data.");
-                
+
                 var result = repo.Delet(Id);
                 return result;
 
@@ -55,7 +60,8 @@ namespace CropManagement.BLL.Service.Impelementation
                     Name = result.Item3.Name,
                     Location = result.Item3.Location,
                     Area = result.Item3.Area,
-                    Owner = result.Item3.Owner
+                    Owner = result.Item3.Owner,
+                    ImageName = result.Item3.ImageName
                 };
 
                 return (false, null, farmVM);
@@ -63,7 +69,7 @@ namespace CropManagement.BLL.Service.Impelementation
             catch (Exception ex)
             {
 
-                return (true, ex.Message ,null);
+                return (true, ex.Message, null);
             }
 
         }
@@ -74,8 +80,13 @@ namespace CropManagement.BLL.Service.Impelementation
             {
                 if (editFarm == null || Id <= 0)
                     return (true, "Invalid farm data.");
+                if (!RecordImageCatalog.IsAllowed("Farm", editFarm.ImageName))
+                    return (true, "Choose a farm image from the available options.");
 
-                Farm updatedFarm = new Farm(editFarm.Name , editFarm.Location, editFarm.Area, editFarm.Owner);
+                Farm updatedFarm = new Farm(editFarm.Name, editFarm.Location, editFarm.Area, editFarm.Owner)
+                {
+                    ImageName = editFarm.ImageName
+                };
 
                 var result = repo.Edit(updatedFarm, Id);
                 return result;
@@ -103,7 +114,8 @@ namespace CropManagement.BLL.Service.Impelementation
                         Name = item.Name,
                         Location = item.Location,
                         Area = item.Area,
-                        Owner = item.Owner
+                        Owner = item.Owner,
+                        ImageName = item.ImageName
                     });
                 }
 

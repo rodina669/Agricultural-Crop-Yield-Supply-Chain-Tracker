@@ -24,6 +24,7 @@ namespace CropManagement.BLL.Service.Impelementation
             TotalDistributed = repo.TotalDistributed(),
             HarvestByCrop = ToChart(repo.HarvestByCrop()),
             HarvestByMonth = ToChart(repo.HarvestByMonth()),
+            DistributionByMonth = ToChart(repo.DistributionByMonth()),
             DistributionByDistributor = ToChart(repo.DistributionByDistributor()),
             CropsByStage = ToChart(repo.CropsByStage())
         };

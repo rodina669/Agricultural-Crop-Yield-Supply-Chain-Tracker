@@ -11,37 +11,17 @@ namespace CropManagement.DAL.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<decimal>(
-                name: "Latitude",
-                table: "Farms",
-                type: "decimal(18,6)",
-                precision: 18,
-                scale: 6,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "Longitude",
-                table: "Farms",
-                type: "decimal(18,6)",
-                precision: 18,
-                scale: 6,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "Latitude",
-                table: "Distributors",
-                type: "decimal(18,6)",
-                precision: 18,
-                scale: 6,
-                nullable: true);
-
-            migrationBuilder.AddColumn<decimal>(
-                name: "Longitude",
-                table: "Distributors",
-                type: "decimal(18,6)",
-                precision: 18,
-                scale: 6,
-                nullable: true);
+            migrationBuilder.Sql(
+                """
+                IF COL_LENGTH(N'dbo.Farms', N'Latitude') IS NULL
+                    ALTER TABLE [dbo].[Farms] ADD [Latitude] decimal(18,6) NULL;
+                IF COL_LENGTH(N'dbo.Farms', N'Longitude') IS NULL
+                    ALTER TABLE [dbo].[Farms] ADD [Longitude] decimal(18,6) NULL;
+                IF COL_LENGTH(N'dbo.Distributors', N'Latitude') IS NULL
+                    ALTER TABLE [dbo].[Distributors] ADD [Latitude] decimal(18,6) NULL;
+                IF COL_LENGTH(N'dbo.Distributors', N'Longitude') IS NULL
+                    ALTER TABLE [dbo].[Distributors] ADD [Longitude] decimal(18,6) NULL;
+                """);
 
             migrationBuilder.CreateTable(
                 name: "AspNetRoles",
@@ -274,21 +254,6 @@ namespace CropManagement.DAL.Migrations
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
 
-            migrationBuilder.DropColumn(
-                name: "Latitude",
-                table: "Farms");
-
-            migrationBuilder.DropColumn(
-                name: "Longitude",
-                table: "Farms");
-
-            migrationBuilder.DropColumn(
-                name: "Latitude",
-                table: "Distributors");
-
-            migrationBuilder.DropColumn(
-                name: "Longitude",
-                table: "Distributors");
         }
     }
 }

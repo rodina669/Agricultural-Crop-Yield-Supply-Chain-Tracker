@@ -27,7 +27,9 @@ namespace CropManagement.DAL.Repo.Impelementation
         {
             return await _context.HarvestRecords
                 .Include(h => h.Crop).ThenInclude(c => c.Farm)
+                .Include(h => h.Crop).ThenInclude(c => c.CareOperations)
                 .Include(h => h.Distributions!).ThenInclude(d => d.Distributor)
+                .AsSplitQuery()
                 .AsNoTracking()
                 .FirstOrDefaultAsync(h => h.ID == harvestId);
         }

@@ -18,13 +18,16 @@ namespace CropManagement.BLL.Service.Impelementation
             {
                 if (recordVM == null)
                     return (true, "Please enter harvest record data.");
+                if (!RecordImageCatalog.IsAllowed("Harvest", recordVM.ImageName))
+                    return (true, "Choose a harvest image from the available options.");
 
                 HarvestRecord record = new HarvestRecord
                 {
                     HarvestDate = recordVM.HarvestDate,
                     Quantity = recordVM.Quantity,
                     Unit = recordVM.Unit,
-                    CropId = recordVM.CropId
+                    CropId = recordVM.CropId,
+                    ImageName = recordVM.ImageName
                 };
 
                 var result = repo.Create(record);
@@ -71,7 +74,8 @@ namespace CropManagement.BLL.Service.Impelementation
                     Unit = result.Item3.Unit,
                     CropId = result.Item3.CropId,
                     CropType = result.Item3.Crop.CropType,
-                    FarmName = result.Item3.Crop.Farm?.Name
+                    FarmName = result.Item3.Crop.Farm?.Name,
+                    ImageName = result.Item3.ImageName
                 };
 
                 return (false, null, recordVM);
@@ -88,6 +92,8 @@ namespace CropManagement.BLL.Service.Impelementation
             {
                 if (editRecord == null || id <= 0)
                     return (true, "Invalid harvest record data.");
+                if (!RecordImageCatalog.IsAllowed("Harvest", editRecord.ImageName))
+                    return (true, "Choose a harvest image from the available options.");
 
                 HarvestRecord updatedRecord = new HarvestRecord
                 {
@@ -95,7 +101,8 @@ namespace CropManagement.BLL.Service.Impelementation
                     HarvestDate = editRecord.HarvestDate,
                     Quantity = editRecord.Quantity,
                     Unit = editRecord.Unit,
-                    CropId = editRecord.CropId
+                    CropId = editRecord.CropId,
+                    ImageName = editRecord.ImageName
                 };
 
                 var result = repo.Edit(updatedRecord, id);
@@ -126,7 +133,8 @@ namespace CropManagement.BLL.Service.Impelementation
                         Unit = item.Unit,
                         CropId = item.CropId,
                         CropType = item.Crop.CropType,
-                        FarmName = item.Crop.Farm?.Name
+                        FarmName = item.Crop.Farm?.Name,
+                        ImageName = item.ImageName
                     });
                 }
 
@@ -160,7 +168,8 @@ namespace CropManagement.BLL.Service.Impelementation
                         Unit = item.Unit,
                         CropId = item.CropId,
                         CropType = item.Crop.CropType,
-                        FarmName = item.Crop.Farm?.Name
+                        FarmName = item.Crop.Farm?.Name,
+                        ImageName = item.ImageName
                     });
                 }
 

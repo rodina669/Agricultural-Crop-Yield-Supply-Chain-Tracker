@@ -18,5 +18,7 @@ namespace CropManagement.BLL.ModelVM.Crops
 
         [Required(ErrorMessage = "Farm is required")]
         public int FarmId { get; set; }
+
+        public string ImageName { get; set; } = "wheat.jpg";
     }
 }

@@ -14,6 +14,7 @@ namespace CropManagement.BLL.ModelVM.Dashboard
         public decimal TotalDistributed { get; set; }
         public ChartDataVM HarvestByCrop { get; set; } = new();
         public ChartDataVM HarvestByMonth { get; set; } = new();
+        public ChartDataVM DistributionByMonth { get; set; } = new();
         public ChartDataVM DistributionByDistributor { get; set; } = new();
         public ChartDataVM CropsByStage { get; set; } = new();
     }

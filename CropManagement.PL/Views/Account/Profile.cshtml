@@ -1,0 +1,52 @@
+@model CropManagement.BLL.ModelVM.ProfileVM
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="page-head" data-modal-size="sm">
+    <div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="user"></i></span>My Profile</h1>
+        <p class="page-sub">Your account details and display name.</p>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        <form asp-action="Profile" method="post">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+            <div class="form-grid">
+                <div class="fg">
+                    <label asp-for="FullName">Full Name <em>*</em></label>
+                    <input asp-for="FullName" class="inp" autocomplete="name" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+                <div class="fg">
+                    <label asp-for="Role">Account Role</label>
+                    <input value="@(Model.Role == "Admin" ? "Administrator" : Model.Role)" class="inp" readonly />
+                </div>
+            </div>
+            <div class="fg">
+                <label asp-for="Email">Email</label>
+                <input value="@Model.Email" class="inp" readonly />
+            </div>
+            @if (!User.IsInRole("Admin"))
+            {
+                <div class="profile-note">
+                    <i data-ic="info" class="ic sm"></i>
+                    <span>Member since @Model.MemberSince.ToString("MMMM yyyy"). Contact an administrator to change your email or role.</span>
+                </div>
+            }
+            <div class="form-foot">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a class="btn btn-light" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" data-pclose>Cancel</a>
+                }
+                else
+                {
+                    <a class="btn btn-light" asp-area="" asp-controller="Home" asp-action="Index" data-pclose>Cancel</a>
+                }
+                <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Save Profile</button>
+            </div>
+        </form>
+    </div>
+</div>

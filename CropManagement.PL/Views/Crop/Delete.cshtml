@@ -1,31 +1,36 @@
-
 @model DeleteCropVM
+@{
+    ViewData["Title"] = "Delete Crop";
+    var cropId = ViewBag.CropId;
+}
 
-<form asp-controller="Crop" asp-action="SaveDelet" asp-route-id="@ViewBag.CropId" method="post">
-    <div class="form-group">
-        <label for="exampleInputCropType">CropType</label>
-        <input type="text" asp-for="CropType" class="form-control" id="exampleInputCropType" readonly>
-        <span asp-validation-for="CropType" class="text-danger" role="alert"></span>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Crop" asp-action="Index">Crops</a> / Delete Crop</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="trash"></i></span>Delete Crop</h1>
+        <p class="page-sub">This action is permanent.</p>
     </div>
+    <div class="head-actions"><a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a></div>
+</div>
 
-    <div class="form-group">
-        <label for="exampleInputPlantingDate">PlantingDate</label>
-        <input type="date" asp-for="PlantingDate" class="form-control" id="exampleInputPlantingDate" readonly>
-        <span asp-validation-for="PlantingDate" class="text-danger" role="alert"></span>
+<form asp-controller="Crop" asp-action="SaveDelet" asp-route-id="@cropId" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        <div class="confirm" style="padding:8px 0 20px">
+            <div class="c-ic"><i data-ic="alert"></i></div>
+            <h4>Are you sure?</h4>
+            <p>Deleting this crop hides it from the application. Linked care operations and harvest records may block the operation.</p>
+            <span class="rec">@Model.CropType &middot; planted @Model.PlantingDate.ToString("yyyy-MM-dd")</span>
+        </div>
+        <div class="det-list">
+            <div class="det-item"><small>Crop type</small><div>@Model.CropType</div></div>
+            <div class="det-item"><small>Growth stage</small><div>@Model.GrowthStage</div></div>
+            <div class="det-item"><small>Planting date</small><div>@Model.PlantingDate.ToString("yyyy-MM-dd")</div></div>
+            <div class="det-item"><small>Expected harvest</small><div>@Model.ExpectedHarvestDate.ToString("yyyy-MM-dd")</div></div>
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-danger"><i data-ic="trash" class="ic sm"></i> Delete crop</button>
+            <a class="btn btn-light" asp-action="Index" data-pclose>Cancel</a>
+        </div>
     </div>
-
-    <div class="form-group">
-        <label for="exampleInputExpectedHarvestDate">ExpectedHarvestDate</label>
-        <input type="date" asp-for="ExpectedHarvestDate" class="form-control" id="exampleInputExpectedHarvestDate" readonly>
-        <span asp-validation-for="ExpectedHarvestDate" class="text-danger" role="alert"></span>
-    </div>
-
-    <div class="form-group">
-        <label for="exampleInputGrowthStage">GrowthStage</label>
-        <input type="text" asp-for="GrowthStage" class="form-control" id="exampleInputGrowthStage" readonly>
-        <span asp-validation-for="GrowthStage" class="text-danger" role="alert"></span>
-    </div>
-
-    <button type="submit" class="text-bg-dark mt-3">Delete</button>
-    <div asp-validation-summary="All" class="text-danger"></div>
 </form>

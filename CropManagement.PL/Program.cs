@@ -9,6 +9,10 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using CropManagement.BLL.Interfaces;
+using CropManagement.BLL.Settings;
+using CropManagement.PL.Hubs;
+using CropManagement.PL.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +22,10 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new AuthorizeFilter());
 });
 
+builder.Services.AddMemoryCache();
+builder.Services.Configure<EmailSettings>(builder.Configuration.GetSection("Email"));
+builder.Services.AddSignalR();
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddDbContext<CropManagementDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("CropManagementConnection")));
 
@@ -59,6 +67,7 @@ builder.Services.AddScoped<IHarvestRecordService, HarvestRecordService>();
 builder.Services.AddScoped<IDashboardService, DashboardService>();
 builder.Services.AddScoped<IHomeService, HomeService>();
 builder.Services.AddScoped<IMakerCheckerService, MakerCheckerService>();
+builder.Services.AddScoped<IAdminActivityNotificationService, AdminActivityNotificationService>();
 
 builder.Services.AddScoped<IDistributorRepo, DistributorRepo>();
 builder.Services.AddScoped<IDistributionRepo, DistributionRepo>();
@@ -69,6 +78,7 @@ builder.Services.AddScoped<ITraceabilityService, TraceabilityService>();
 builder.Services.AddScoped<IReportsRepo, ReportsRepo>();
 builder.Services.AddScoped<IReportsService, ReportsService>();
 builder.Services.AddScoped<IEmailService, EmailService>();
+builder.Services.AddScoped<INotificationService, SignalRNotificationService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 
 var app = builder.Build();
@@ -106,5 +116,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+
+app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.Run();

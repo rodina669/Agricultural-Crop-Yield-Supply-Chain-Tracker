@@ -1,103 +1,210 @@
-@model CropManagement.BLL.ModelVM.Reports.FarmReportVM
+@model CropManagement.BLL.ModelVM.Reports.ReportsVM
+@using System.Globalization
 @{
-    ViewData["Title"] = "Annual Productivity Report";
+    ViewData["Title"] = "Reports";
+    var inv = CultureInfo.InvariantCulture;
+    var maxFarm = Model.FarmPerformance.Count > 0 ? Model.FarmPerformance.Max(f => f.Quantity) : 0m;
+    string Join(IEnumerable<decimal> values) => string.Join(",", values.Select(v => v.ToString("0.##", inv)));
+    string RangeUrl(string range) => Url.Action("Index", new { farmId = Model.FarmId, cropType = Model.Crop, range }) ?? "#";
+    string RangeClass(string range) => Model.Range == range ? "on" : "";
 }
 
-<h2 class="mb-3">Annual Productivity Report</h2>
+<div class="page-head">
+    <div>
+        <div class="crumbs">
+            <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a> / Reports
+        </div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="reports"></i></span>Reports &amp; Analytics</h1>
+        <p class="page-sub">Production, farm and crop performance with distribution statistics.</p>
+    </div>
+    <div class="head-actions">
+        <a class="btn btn-light" asp-action="ExportCsv" asp-route-from="@Model.From.ToString("yyyy-MM-dd")" asp-route-to="@Model.To.ToString("yyyy-MM-dd")" asp-route-farmId="@Model.FarmId" asp-route-cropType="@Model.Crop" asp-route-range="@Model.Range"><i data-ic="download" class="ic sm"></i> Export CSV</a>
+        <button type="button" class="btn btn-primary" data-print><i data-ic="printer" class="ic sm"></i> Print Report</button>
+    </div>
+</div>
 
-<form method="get" class="row g-2 align-items-end mb-4">
-    <div class="col-md-4">
-        <label class="form-label" for="farmId">Farm</label>
-        <select class="form-select" id="farmId" name="farmId">
-            <option value="">All farms</option>
-            @foreach (var f in Model.Farms)
-            {
-                <option value="@f.Id" selected="@(Model.FarmId == f.Id)">@f.Name</option>
-            }
-        </select>
-    </div>
-    <div class="col-md-3">
-        <label class="form-label" for="year">Year</label>
-        <input class="form-control" type="number" id="year" name="year" value="@Model.Year" min="1900" max="2100" />
-    </div>
-    <div class="col-md-2">
-        <button type="submit" class="btn btn-success w-100">Show</button>
+<form method="get" asp-action="Index" class="card report-filters">
+    <div class="rf-grid">
+        <div class="fg">
+            <label for="rfFrom">From</label>
+            <input id="rfFrom" type="date" name="from" class="inp" value="@Model.From.ToString("yyyy-MM-dd")">
+        </div>
+        <div class="fg">
+            <label for="rfTo">To</label>
+            <input id="rfTo" type="date" name="to" class="inp" value="@Model.To.ToString("yyyy-MM-dd")">
+        </div>
+        <div class="fg">
+            <label for="rfFarm">Farm</label>
+            <select id="rfFarm" name="farmId" class="inp">
+                <option value="">All farms</option>
+                @foreach (var farm in Model.Farms)
+                {
+                    if (Model.FarmId == farm.Id) { <option value="@farm.Id" selected>@farm.Name</option> }
+                    else { <option value="@farm.Id">@farm.Name</option> }
+                }
+            </select>
+        </div>
+        <div class="fg">
+            <label for="rfCrop">Crop type</label>
+            <select id="rfCrop" name="cropType" class="inp">
+                <option value="">All crop types</option>
+                @foreach (var crop in Model.CropTypes)
+                {
+                    if (Model.Crop == crop) { <option value="@crop" selected>@crop</option> }
+                    else { <option value="@crop">@crop</option> }
+                }
+            </select>
+        </div>
+        <div class="rf-actions">
+            <button type="submit" class="btn btn-primary"><i data-ic="search" class="ic sm"></i> Apply</button>
+            <div class="range-btns">
+                <a class="@RangeClass("90")" href="@RangeUrl("90")">90 days</a>
+                <a class="@RangeClass("180")" href="@RangeUrl("180")">6 months</a>
+                <a class="@RangeClass("365")" href="@RangeUrl("365")">12 months</a>
+            </div>
+        </div>
     </div>
 </form>
 
-<h4>Harvested quantity per crop type (@Model.Year)</h4>
-<p class="text-muted">Area used for productivity: @Model.Area.ToString("N2") feddan</p>
-@if (!Model.CropTotals.Any())
-{
-    <div class="alert alert-secondary">No harvest data for this selection.</div>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr><th>Crop</th><th>Total quantity</th><th>Unit</th><th>Productivity per feddan</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var r in Model.CropTotals)
-            {
-                <tr>
-                    <td>@r.CropType</td>
-                    <td>@r.TotalQuantity.ToString("N2")</td>
-                    <td>@r.Unit</td>
-                    <td>@(r.PerArea.HasValue ? r.PerArea.Value.ToString("N2") : "N/A")</td>
-                </tr>
-            }
-        </tbody>
-    </table>
-}
+<div class="mini-stats stats-5">
+    <div class="card mini"><span class="m-ic"><i data-ic="pkg"></i></span><div><b>@Model.TotalProduction.ToString("N1") t</b><small>Total Production</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="harvest"></i></span><div><b>@Model.HarvestRecords</b><small>Harvest Records</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="trend"></i></span><div><b>@Model.AverageYield.ToString("N1") t/feddan</b><small>Avg. Yield</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="truck"></i></span><div><b>@Model.Distributed.ToString("N1") t</b><small>Distributed</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="check"></i></span><div><b>@Model.DistributionRecords</b><small>Distribution Records</small></div></div>
+</div>
 
-<h4 class="mt-4">Distribution breakdown (@Model.Year)</h4>
-@if (!Model.DistributionBreakdown.Any())
-{
-    <div class="alert alert-secondary">No distributions for this selection.</div>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr><th>Distributor</th><th>Type</th><th>Quantity</th><th>Unit</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var r in Model.DistributionBreakdown)
+<div class="grid g-2">
+    <div class="card chart-card">
+        <div class="card-head">
+            <h3><i data-ic="trend"></i>Monthly Performance</h3>
+            <small class="muted">tons</small>
+        </div>
+        <div class="card-body">
+            <div data-chart="line"
+                 data-labels="@string.Join("|", Model.MonthLabels)"
+                 data-values="@Join(Model.MonthProduction)"
+                 data-values2="@Join(Model.MonthDistribution)"
+                 data-unit=" t"></div>
+            <div class="legend">
+                <span><i class="lg-harvest"></i> Production</span>
+                <span><i class="lg-distributed-warn"></i> Distribution</span>
+            </div>
+        </div>
+    </div>
+    <div class="card chart-card">
+        <div class="card-head">
+            <h3><i data-ic="crop"></i>Production by Crop</h3>
+        </div>
+        <div class="card-body">
+            @if (Model.CropShares.Count == 0)
             {
-                <tr>
-                    <td>@r.DistributorName</td>
-                    <td>@r.Type</td>
-                    <td>@r.Quantity.ToString("N2")</td>
-                    <td>@r.Unit</td>
-                </tr>
+                <div class="empty"><b>No production in this range</b><span>Adjust the filters to see crop data.</span></div>
             }
-        </tbody>
-    </table>
-}
+            else
+            {
+                <div data-chart="donutsplit"
+                     data-labels="@string.Join("|", Model.CropShares.Where(c => c.Quantity > 0).Select(c => c.CropType))"
+                     data-values="@Join(Model.CropShares.Where(c => c.Quantity > 0).Select(c => c.Quantity))"
+                     data-center="tons"></div>
+            }
+        </div>
+    </div>
+</div>
 
-<h4 class="mt-4">Crops in progress</h4>
-@if (!Model.CropsInProgress.Any())
-{
-    <div class="alert alert-secondary">No crops in progress.</div>
-}
-else
-{
-    <table class="table table-striped">
-        <thead>
-            <tr><th>Farm</th><th>Crop</th><th>Stage</th><th>Planted</th><th>Expected harvest</th></tr>
-        </thead>
-        <tbody>
-            @foreach (var r in Model.CropsInProgress)
+<div class="grid g-2">
+    <div class="card chart-card">
+        <div class="card-head">
+            <h3><i data-ic="farm"></i>Production by Farm</h3>
+        </div>
+        <div class="card-body">
+            @if (Model.FarmPerformance.Count == 0)
             {
-                <tr>
-                    <td>@r.FarmName</td>
-                    <td>@r.CropType</td>
-                    <td>@r.Stage</td>
-                    <td>@r.PlantingDate.ToString("yyyy-MM-dd")</td>
-                    <td>@r.ExpectedHarvestDate.ToString("yyyy-MM-dd")</td>
-                </tr>
+                <div class="empty"><b>No farm production</b><span>Adjust the filters to see farm data.</span></div>
             }
-        </tbody>
-    </table>
-}
+            else
+            {
+                <div data-chart="bar"
+                     data-labels="@string.Join("|", Model.FarmPerformance.Select(f => f.Name))"
+                     data-values="@Join(Model.FarmPerformance.Select(f => f.Quantity))"
+                     data-unit=" t"></div>
+            }
+        </div>
+    </div>
+    <div class="card chart-card">
+        <div class="card-head">
+            <h3><i data-ic="truck"></i>Distribution Statistics</h3>
+            <small class="muted">records by distributor type</small>
+        </div>
+        <div class="card-body">
+            @if (Model.DistributionTypes.Count == 0)
+            {
+                <div class="empty"><b>No distributions in this range</b><span>Adjust the filters to see distribution data.</span></div>
+            }
+            else
+            {
+                <div data-chart="bar"
+                     data-labels="@string.Join("|", Model.DistributionTypes.Select(d => d.Label))"
+                     data-values="@Join(Model.DistributionTypes.Select(d => (decimal)d.Records))"></div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="grid g-2">
+    <div class="card">
+        <div class="card-head"><h3><i data-ic="farm"></i>Farm Performance</h3></div>
+        <div class="card-body">
+            @if (Model.FarmPerformance.Count == 0)
+            {
+                <p class="muted">No farms to report.</p>
+            }
+            else
+            {
+                <div class="perf-list">
+                    @foreach (var farm in Model.FarmPerformance)
+                    {
+                        var pct = maxFarm > 0 ? (int)Math.Round(farm.Quantity / maxFarm * 100m) : 0;
+                        <div class="perf-row">
+                            <div class="perf-top">
+                                <span><b>@farm.Name</b> <small class="muted">@farm.Area.ToString("N1") feddan &middot; @farm.Crops crops</small></span>
+                                <span class="perf-val"><b>@farm.Quantity.ToString("N1") t</b> <small>(@farm.PerFeddan.ToString("N1") t/feddan)</small></span>
+                            </div>
+                            <progress class="perf-bar" max="100" value="@pct" aria-label="@farm.Name production share"></progress>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-head"><h3><i data-ic="crop"></i>Crop Performance</h3></div>
+        <div class="card-body card-body-table">
+            @if (Model.CropShares.Count == 0)
+            {
+                <p class="muted pad-20">No crop production in this range.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data fit">
+                        <thead><tr><th>Crop type</th><th>Lots</th><th>Production</th><th class="th-right">Share</th></tr></thead>
+                        <tbody>
+                            @foreach (var crop in Model.CropShares)
+                            {
+                                <tr>
+                                    <td class="td-crop" data-label="Crop type">
+                                        <span class="crop-dot" data-crop-dot="@crop.CropType"></span><b>@crop.CropType</b>
+                                    </td>
+                                    <td data-label="Lots">@crop.Lots</td>
+                                    <td data-label="Production"><b>@crop.Quantity.ToString("N1") t</b></td>
+                                    <td class="td-right" data-label="Share">@crop.Share.ToString("N0")%</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

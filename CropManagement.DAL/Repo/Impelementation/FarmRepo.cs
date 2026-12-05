@@ -69,6 +69,7 @@ namespace CropManagement.DAL.Repo.Impelementation
                 result.Owner = newfarm.Owner;
                 result.Location = newfarm.Location;
                 result.Area = newfarm.Area;
+                result.ImageName = newfarm.ImageName;
                 crop.SaveChanges();
                 return (false, null);
             }

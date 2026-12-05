@@ -1,65 +1,229 @@
-@using System.Text.Json
-@model CropManagement.BLL.ModelVM.Dashboard.DashboardVM
-@{ ViewData["Title"] = "Admin Dashboard"; }
+@model CropManagement.BLL.ModelVM.Home.HomeVM
+@using System.Globalization
+@{
+    ViewData["Title"] = "Dashboard";
+    var hour = DateTime.Now.Hour;
+    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    var userName = User.Identity?.Name ?? "Admin";
+    var firstName = userName.Contains('@') ? userName.Split('@')[0] : userName.Split(' ')[0];
+    var today = DateTime.Now.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture);
+    var inv = CultureInfo.InvariantCulture;
 
-<div class="page-head">
-    <div>
-        <div class="crumbs"><a asp-area="" asp-controller="Home" asp-action="Index">Dashboard</a> / Admin</div>
-        <h1 class="page-title">Admin Dashboard</h1>
-        <p class="page-sub">Live statistics across farms, crops, harvests and distribution.</p>
+    var harvested = 0m;
+    var harvestedIdx = Model.CropsByStage.Labels.FindIndex(l => l == "Harvested");
+    if (harvestedIdx >= 0 && harvestedIdx < Model.CropsByStage.Values.Count)
+    {
+        harvested = Model.CropsByStage.Values[harvestedIdx];
+    }
+    var activeCrops = Math.Max(0, Model.CropCount - (int)harvested);
+
+    var distLookup = Model.DistributionByMonth.Labels
+        .Select((label, i) => new { label, value = i < Model.DistributionByMonth.Values.Count ? Model.DistributionByMonth.Values[i] : 0m })
+        .GroupBy(x => x.label)
+        .ToDictionary(g => g.Key, g => g.Sum(x => x.value));
+    var distributed = Model.HarvestByMonth.Labels
+        .Select(label => distLookup.TryGetValue(label, out var v) ? v : 0m)
+        .ToList();
+
+}
+
+<section class="hero">
+    <img src="~/images/hero.jpg" alt="Green crop fields at sunrise">
+    <div class="hero-in">
+        <div>
+            <small><i data-ic="sun" class="ic sm"></i> @today</small>
+            <h2>@greeting, @firstName!</h2>
+            <p>Here's what's happening across your farms, harvests and deliveries today.</p>
+            <div class="qa">
+                <a class="btn btn-primary" asp-area="" asp-controller="Reports" asp-action="Index"><i data-ic="reports" class="ic sm"></i> Reports</a>
+                <a class="btn btn-ghost" asp-area="" asp-controller="Traceability" asp-action="Index"><i data-ic="trace" class="ic sm"></i> Trace a Product</a>
+            </div>
+        </div>
+        <div class="glass">
+            <a asp-area="" asp-controller="HarvestRecords" asp-action="Index" title="Open harvest records"><b>@Model.HarvestThisMonth.ToString("N0")</b><small>Harvest quantity this month</small></a>
+            <a asp-area="" asp-controller="Distributions" asp-action="Index" title="Open distributions"><b>@Model.DistributionCount</b><small>Distribution records</small></a>
+        </div>
     </div>
-    <div class="head-actions">
-        <a class="btn btn-primary" asp-area="" asp-controller="Reports" asp-action="Index">Annual Report</a>
-    </div>
-</div>
+</section>
 
 <div class="stats">
-    <div class="card stat"><span class="s-ic t1">&#9671;</span><b>@Model.Farms</b><small>Farms</small></div>
-    <div class="card stat"><span class="s-ic t2">&#9847;</span><b>@Model.ActiveCrops</b><small>Active Crops</small></div>
-    <div class="card stat"><span class="s-ic t3">&#9638;</span><b>@Model.HarvestThisYear.ToString("N0")</b><small>Harvested (last 12 months)</small></div>
-    <div class="card stat"><span class="s-ic t5">&#9637;</span><b>@Model.TotalDistributed.ToString("N0")</b><small>Total Distributed</small></div>
+    <a class="card stat t1" asp-area="" asp-controller="Farm" asp-action="Index">
+        <span class="s-ic t1"><i data-ic="farm"></i></span>
+        <div><b>@Model.FarmCount</b></div>
+        <small>Total Farms</small>
+        <span class="trend"><i data-ic="trend" class="ic sm"></i>@Model.TotalArea.ToString("N1") feddan managed</span>
+    </a>
+    <a class="card stat t2" asp-area="" asp-controller="Crop" asp-action="Index">
+        <span class="s-ic t2"><i data-ic="crop"></i></span>
+        <div><b>@Model.CropCount</b></div>
+        <small>Total Crops</small>
+        <span class="trend"><i data-ic="trend" class="ic sm"></i>@activeCrops not yet harvested</span>
+    </a>
+    <a class="card stat t3" asp-area="" asp-controller="CareOperations" asp-action="Index">
+        <span class="s-ic t3"><i data-ic="care"></i></span>
+        <div><b>@Model.CareOperationCount</b></div>
+        <small>Care Operations</small>
+        <span class="trend"><i data-ic="trend" class="ic sm"></i>@Model.CareOperationCount records</span>
+    </a>
+    <a class="card stat t4" asp-area="" asp-controller="HarvestRecords" asp-action="Index">
+        <span class="s-ic t4"><i data-ic="harvest"></i></span>
+        <div><b>@Model.HarvestTotal.ToString("N0")</b></div>
+        <small>Total Harvest</small>
+        <span class="trend"><i data-ic="trend" class="ic sm"></i>@Model.HarvestCount harvest records</span>
+    </a>
+    <a class="card stat t5" asp-area="" asp-controller="Distributors" asp-action="Index">
+        <span class="s-ic t5"><i data-ic="handshake"></i></span>
+        <div><b>@Model.DistributorCount</b></div>
+        <small>Distributors</small>
+        <span class="trend"><i data-ic="trend" class="ic sm"></i>@Model.PartnerTypes partner types</span>
+    </a>
+    <a class="card stat t6" asp-area="" asp-controller="Distributions" asp-action="Index">
+        <span class="s-ic t6"><i data-ic="truck"></i></span>
+        <div><b>@Model.DistributionCount</b></div>
+        <small>Distributions</small>
+        <span class="trend"><i data-ic="trend" class="ic sm"></i>@Model.DistributionCount records</span>
+    </a>
 </div>
 
-<div class="grid g-1-1">
-    <section class="card chart-card">
-        <div class="card-head"><h3>Harvest per Crop</h3></div>
-        <div class="card-body"><div style="height:260px"><canvas id="c1"></canvas></div></div>
-    </section>
-    <section class="card chart-card">
-        <div class="card-head"><h3>Monthly Harvest</h3></div>
-        <div class="card-body"><div style="height:260px"><canvas id="c2"></canvas></div></div>
-    </section>
-</div>
-<div class="grid g-1-1">
-    <section class="card chart-card">
-        <div class="card-head"><h3>Distribution per Distributor</h3></div>
-        <div class="card-body"><div style="height:260px"><canvas id="c3"></canvas></div></div>
-    </section>
-    <section class="card chart-card">
-        <div class="card-head"><h3>Crops by Growth Stage</h3></div>
-        <div class="card-body"><div style="height:260px"><canvas id="c4"></canvas></div></div>
-    </section>
+<div class="grid g-2 dash-top">
+    <div class="card chart-card">
+        <div class="card-head">
+            <h3><i data-ic="reports"></i>Harvest Performance</h3>
+            <a asp-area="" asp-controller="Reports" asp-action="Index">View reports <i data-ic="chevRight" class="ic sm"></i></a>
+        </div>
+        <div class="card-body">
+            <div data-chart="bar"
+                 data-labels="@string.Join("|", Model.HarvestByMonth.Labels)"
+                 data-values="@string.Join(",", Model.HarvestByMonth.Values.Select(v => v.ToString("0.##", inv)))"
+                 data-values2="@string.Join(",", distributed.Select(v => v.ToString("0.##", inv)))"
+                 data-unit=" t"></div>
+            <div class="legend">
+                <span><i class="lg-harvest"></i> Harvested (t)</span>
+                <span><i class="lg-distributed"></i> Distributed (t)</span>
+            </div>
+        </div>
+    </div>
+    <div class="card chart-card crop-records-card">
+        <div class="card-head">
+            <h3><i data-ic="crop"></i>Crop Records</h3>
+            <small class="muted">by crop type</small>
+        </div>
+        <div class="card-body">
+            <div data-chart="donutsplit"
+                 data-labels="@string.Join("|", Model.CropsByType.Labels)"
+                 data-values="@string.Join(",", Model.CropsByType.Values.Select(v => v.ToString("0.##", inv)))"
+                 data-center="crop records"></div>
+        </div>
+    </div>
 </div>
 
-@section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <script>
-        const green = '#087A25';
-        const palette = ['#087A25', '#4c9a12', '#d98e04', '#2c6bd1', '#0f766e', '#b8860b'];
-        function draw(id, type, d, label) {
-            new Chart(document.getElementById(id), {
-                type: type,
-                data: { labels: d.Labels, datasets: [{ label: label, data: d.Values,
-                    backgroundColor: type === 'doughnut' ? palette : (type === 'line' ? 'rgba(8,122,37,.12)' : green),
-                    borderColor: green, borderRadius: type === 'bar' ? 8 : 0, fill: type === 'line', tension: .35 }] },
-                options: { maintainAspectRatio: false,
-                           plugins: { legend: { display: type === 'doughnut', position: 'bottom' } },
-                           scales: type === 'doughnut' ? {} : { y: { beginAtZero: true, grid: { color: '#e9f0eb' } }, x: { grid: { display: false } } } }
-            });
+<div class="grid g-3">
+    <div class="card">
+        <div class="card-head"><h3><i data-ic="clock"></i>Recent Activities</h3></div>
+        <div class="card-body">
+            <div class="feed">
+                @if (Model.RecentActivities.Count == 0)
+                {
+                    <p class="muted">No activity yet.</p>
+                }
+                else
+                {
+                    @foreach (var note in Model.RecentActivities)
+                    {
+                        var span = DateTime.UtcNow - note.CreatedOn;
+                        var ago = span.TotalMinutes < 1 ? "just now"
+                            : span.TotalMinutes < 60 ? $"{(int)span.TotalMinutes} min ago"
+                            : span.TotalHours < 24 ? $"{(int)span.TotalHours} h ago"
+                            : span.TotalDays < 30 ? $"{(int)span.TotalDays} d ago"
+                            : note.CreatedOn.ToString("MMM dd, yyyy");
+                        <div class="feed-item">
+                            <span class="f-ic"><i data-ic="@note.Icon" class="ic sm"></i></span>
+                            <div><p><b>@note.Title</b> @note.Message</p><small>@ago</small></div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-head">
+            <h3><i data-ic="farm"></i>Recent Farms</h3>
+            <a asp-area="" asp-controller="Farm" asp-action="Index">View all <i data-ic="chevRight" class="ic sm"></i></a>
+        </div>
+        <div class="card-body">
+            <div class="rlist">
+                @if (Model.RecentFarms.Count == 0)
+                {
+                    <p class="muted">No farms yet.</p>
+                }
+                else
+                {
+                    @foreach (var farm in Model.RecentFarms)
+                    {
+                        <a data-modal class="ritem" asp-area="" asp-controller="Farm" asp-action="Details" asp-route-id="@farm.ID">
+                            <img src="~/images/demo/@farm.ImageName" alt="">
+                            <span><b>@farm.Name</b><small>@farm.Location &middot; @farm.Area.ToString("N1") feddan</small></span>
+                            <span class="r-end">@farm.Area.ToString("N1") feddan</span>
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card quick-actions-card">
+        <div class="card-head"><h3><i data-ic="sliders"></i>Quick Actions</h3></div>
+        <div class="card-body">
+            <div class="qgrid">
+                <a class="qbtn" data-modal asp-area="" asp-controller="Farm" asp-action="Create"><span><i data-ic="farm" class="ic sm"></i></span>Add Farm</a>
+                <a class="qbtn" data-modal asp-area="" asp-controller="Crop" asp-action="Create"><span><i data-ic="crop" class="ic sm"></i></span>Add Crop</a>
+                <a class="qbtn" data-modal asp-area="" asp-controller="CareOperations" asp-action="Create"><span><i data-ic="care" class="ic sm"></i></span>Plan Operation</a>
+                <a class="qbtn" data-modal asp-area="" asp-controller="HarvestRecords" asp-action="Create"><span><i data-ic="harvest" class="ic sm"></i></span>Record Harvest</a>
+                <a class="qbtn" data-modal asp-area="" asp-controller="Distributors" asp-action="Create"><span><i data-ic="handshake" class="ic sm"></i></span>Add Distributor</a>
+                <a class="qbtn" data-modal asp-area="" asp-controller="Distributions" asp-action="Create"><span><i data-ic="truck" class="ic sm"></i></span>New Distribution</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h3><i data-ic="harvest"></i>Recent Harvest Records</h3>
+        <a asp-area="" asp-controller="HarvestRecords" asp-action="Index">View all <i data-ic="chevRight" class="ic sm"></i></a>
+    </div>
+    <div class="card-body card-body-table">
+        @if (Model.RecentHarvests.Count == 0)
+        {
+            <div class="empty"><div class="e-ic"><i data-ic="harvest"></i></div><b>No harvest records yet</b><span>Record a harvest to generate a tracking ID.</span></div>
         }
-        draw('c1', 'bar', @Html.Raw(JsonSerializer.Serialize(Model.HarvestByCrop)), 'kg');
-        draw('c2', 'line', @Html.Raw(JsonSerializer.Serialize(Model.HarvestByMonth)), 'kg');
-        draw('c3', 'bar', @Html.Raw(JsonSerializer.Serialize(Model.DistributionByDistributor)), 'kg');
-        draw('c4', 'doughnut', @Html.Raw(JsonSerializer.Serialize(Model.CropsByStage)), 'crops');
-    </script>
-}
+        else
+        {
+            <div class="table-wrap">
+                <table class="data">
+                    <thead><tr><th>Harvest</th><th>Farm</th><th>Date</th><th>Quantity</th><th class="th-right">Trace</th></tr></thead>
+                    <tbody>
+                        @foreach (var item in Model.RecentHarvests)
+                        {
+                            <tr>
+                                <td class="td-main" data-label="Harvest">
+                                    <div class="cell-main">
+                                        <img class="thumb" src="~/images/demo/@item.ImageName" alt="">
+                                        <span><b>@item.CropType</b><small>Harvest #@item.ID</small></span>
+                                    </div>
+                                </td>
+                                <td data-label="Farm">@(string.IsNullOrWhiteSpace(item.FarmName) ? "—" : item.FarmName)</td>
+                                <td data-label="Date">@item.HarvestDate.ToString("MMM dd, yyyy")</td>
+                                <td data-label="Quantity"><b>@item.Quantity.ToString("N1")</b> @item.Unit</td>
+                                <td class="td-act" data-label="Trace">
+                                    <div class="actions">
+                                        <a class="act v" asp-area="" asp-controller="Traceability" asp-action="Index" asp-route-harvestId="@item.ID" title="Trace product"><i data-ic="trace"></i></a>
+                                        <a data-modal class="act e" asp-area="" asp-controller="HarvestRecords" asp-action="Details" asp-route-id="@item.ID" title="Details"><i data-ic="eye"></i></a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

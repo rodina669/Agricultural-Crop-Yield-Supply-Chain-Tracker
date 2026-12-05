@@ -1,4 +1,6 @@
 
+using System.ComponentModel.DataAnnotations;
+
 namespace CropManagement.DAL.Enums
 {
     public enum GrowthStage
@@ -6,6 +8,7 @@ namespace CropManagement.DAL.Enums
         Planted,
         Growing,
         Flowering,
+        [Display(Name = "Ready to Harvest")]
         ReadyToHarvest,
         Harvested
     }

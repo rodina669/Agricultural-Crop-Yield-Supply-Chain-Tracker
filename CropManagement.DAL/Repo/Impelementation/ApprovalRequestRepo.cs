@@ -15,18 +15,26 @@ namespace CropManagement.DAL.Repo.Impelementation
             _context = context;
         }
 
-        public async Task<List<ApprovalRequest>> GetAllPendingAsync()
+        public Task<bool> HasPendingAsync(string entityName, int entityId)
         {
-            return await _context.ApprovalRequests
-                .Where(r => r.Status == ApprovalStatus.Pending)
-                .OrderByDescending(r => r.CreatedAt)
-                .ToListAsync();
+            return _context.ApprovalRequests
+                .AnyAsync(request => request.Status == ApprovalStatus.Pending
+                    && request.EntityName == entityName
+                    && request.EntityId == entityId);
         }
 
-        public async Task<List<ApprovalRequest>> GetByMakerIdAsync(string makerUserId)
+        public Task<int> CountPendingAsync(string entityName)
         {
-            return await _context.ApprovalRequests
-                .Where(r => r.MakerUserId == makerUserId)
+            return _context.ApprovalRequests
+                .CountAsync(request => request.Status == ApprovalStatus.Pending
+                    && request.EntityName == entityName);
+        }
+
+        public Task<List<ApprovalRequest>> GetByEntityAsync(string entityName)
+        {
+            return _context.ApprovalRequests
+                .AsNoTracking()
+                .Where(request => request.EntityName == entityName)
                 .OrderByDescending(r => r.CreatedAt)
                 .ToListAsync();
         }

@@ -1,11 +1,15 @@
 using System.Text.Json;
+using System.Data;
 using CropManagement.BLL.ModelVM.ApprovalRequest;
-using CropManagement.BLL.ModelVM.Crops;
+using CropManagement.BLL.Interfaces;
 using CropManagement.BLL.ModelVM.Farms;
 using CropManagement.BLL.Service.Abstraction;
+using CropManagement.DAL.Database;
 using CropManagement.DAL.Entities;
 using CropManagement.DAL.Enums;
 using CropManagement.DAL.Repo.Abstraction;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 namespace CropManagement.BLL.Service.Impelementation
 {
@@ -13,16 +17,25 @@ namespace CropManagement.BLL.Service.Impelementation
     {
         private readonly IApprovalRequestRepo _approvalRepo;
         private readonly IFarmService _farmService;
-        private readonly ICropService _cropService;
+        private readonly CropManagementDbContext _context;
+        private readonly UserManager<ApplicationUser> _userManager;
+        private readonly INotificationService _notifier;
+        private readonly IEmailService _emailService;
 
         public MakerCheckerService(
             IApprovalRequestRepo approvalRepo,
             IFarmService farmService,
-            ICropService cropService)
+            CropManagementDbContext context,
+            UserManager<ApplicationUser> userManager,
+            INotificationService notifier,
+            IEmailService emailService)
         {
             _approvalRepo = approvalRepo;
             _farmService = farmService;
-            _cropService = cropService;
+            _context = context;
+            _userManager = userManager;
+            _notifier = notifier;
+            _emailService = emailService;
         }
 
         public async Task<(bool, string?)> SubmitRequestAsync<TOld, TNew>(
@@ -36,6 +49,17 @@ namespace CropManagement.BLL.Service.Impelementation
         {
             try
             {
+                if (!string.Equals(entityName, "Farm", StringComparison.Ordinal))
+                    return (false, "Only farm changes can be submitted for approval.");
+
+                await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+                if (entityId.HasValue)
+                {
+                    var hasPendingRequest = await _approvalRepo.HasPendingAsync("Farm", entityId.Value);
+                    if (hasPendingRequest)
+                        return (false, "This farm already has a pending approval request.");
+                }
+
                 var request = new ApprovalRequest
                 {
                     EntityName = entityName,
@@ -46,10 +70,28 @@ namespace CropManagement.BLL.Service.Impelementation
                     Status = ApprovalStatus.Pending,
                     MakerUserId = makerUserId,
                     MakerUserName = makerUserName,
-                    CreatedAt = DateTime.Now
+                    CreatedAt = DateTime.UtcNow
                 };
 
                 await _approvalRepo.AddAsync(request);
+                var administrators = await _userManager.GetUsersInRoleAsync("Admin");
+                if (administrators.Count == 0)
+                    return (false, "The request was not submitted because no administrator account exists.");
+
+                var action = actionType.ToString().ToLowerInvariant();
+                _context.Notifications.AddRange(administrators.Select(admin => new Notification
+                {
+                    RecipientUserId = admin.Id,
+                    Title = "Farm approval requested",
+                    Message = $"{makerUserName ?? "An employee"} submitted a farm {action} request.",
+                    CreatedOn = DateTime.UtcNow
+                }));
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                await PushAndEmailAsync(administrators, "Farm approval requested",
+                    $"{makerUserName ?? "An employee"} submitted a farm {action} request.");
+                await _notifier.PushDashboardChangedAsync();
                 return (true, "Request submitted for review.");
             }
             catch (Exception ex)
@@ -58,22 +100,41 @@ namespace CropManagement.BLL.Service.Impelementation
             }
         }
 
-        public async Task<List<ApprovalRequestVM>> GetPendingRequestsAsync()
+        public async Task<List<ApprovalRequestVM>> GetAllRequestsAsync()
         {
-            var list = await _approvalRepo.GetAllPendingAsync();
-            return list.Select(MapToVM).ToList();
+            var requests = await _approvalRepo.GetByEntityAsync("Farm");
+            return requests.Select(MapToVM).ToList();
         }
 
         public async Task<List<ApprovalRequestVM>> GetMyRequestsAsync(string makerUserId)
         {
-            var list = await _approvalRepo.GetByMakerIdAsync(makerUserId);
-            return list.Select(MapToVM).ToList();
+            var requests = await _approvalRepo.GetByEntityAsync("Farm");
+            return requests
+                .Where(r => r.MakerUserId == makerUserId)
+                .OrderByDescending(r => r.CreatedAt)
+                .Select(MapToVM)
+                .ToList();
+        }
+
+        public Task<int> GetPendingFarmRequestCountAsync()
+        {
+            return _approvalRepo.CountPendingAsync("Farm");
         }
 
         public async Task<ApprovalRequestVM?> GetRequestByIdAsync(int id)
         {
             var item = await _approvalRepo.GetByIdAsync(id);
-            return item == null ? null : MapToVM(item);
+            if (item == null || item.EntityName != "Farm")
+                return null;
+
+            var viewModel = MapToVM(item);
+            if (item.ActionType != ApprovalActionType.Create && item.EntityId.HasValue)
+            {
+                var farm = _farmService.Details(item.EntityId.Value);
+                viewModel.CanApprove = farm.Item1 != true && farm.Item3 != null;
+            }
+
+            return viewModel;
         }
 
         public async Task<(bool, string?)> ApproveRequestAsync(int requestId, string checkerUserId, string? checkerUserName)
@@ -87,6 +148,7 @@ namespace CropManagement.BLL.Service.Impelementation
 
             try
             {
+                await using var transaction = await _context.Database.BeginTransactionAsync();
                 var (isSuccess, errorMessage) = ExecuteEntityAction(request);
                 if (!isSuccess)
                     return (false, errorMessage ?? "The change could not be applied.");
@@ -94,9 +156,22 @@ namespace CropManagement.BLL.Service.Impelementation
                 request.Status = ApprovalStatus.Approved;
                 request.CheckerUserId = checkerUserId;
                 request.CheckerUserName = checkerUserName;
-                request.ReviewedAt = DateTime.Now;
+                request.ReviewedAt = DateTime.UtcNow;
 
                 await _approvalRepo.UpdateAsync(request);
+                _context.Notifications.Add(new Notification
+                {
+                    RecipientUserId = request.MakerUserId,
+                    Title = "Farm request approved",
+                    Message = $"Your farm {request.ActionType.ToString().ToLowerInvariant()} request was approved by {checkerUserName ?? "an administrator"}.",
+                    CreatedOn = DateTime.UtcNow
+                });
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                await NotifyMakerAsync(request, "Farm request approved",
+                    $"Your farm {request.ActionType.ToString().ToLowerInvariant()} request was approved by {checkerUserName ?? "an administrator"}.");
+                await _notifier.PushDashboardChangedAsync();
                 return (true, "Request approved and the change was applied.");
             }
             catch (Exception ex)
@@ -110,18 +185,67 @@ namespace CropManagement.BLL.Service.Impelementation
             var request = await _approvalRepo.GetByIdAsync(requestId);
             if (request == null) return (false, "Request not found.");
             if (request.Status != ApprovalStatus.Pending) return (false, "This request has already been reviewed.");
+            if (request.MakerUserId == checkerUserId)
+                return (false, "You cannot reject a request you created yourself (Maker-Checker rule).");
 
-            if (string.IsNullOrWhiteSpace(reason))
-                return (false, "Please write a rejection reason.");
+            var rejectionReason = string.IsNullOrWhiteSpace(reason) ? "No reason provided." : reason.Trim();
 
-            request.Status = ApprovalStatus.Rejected;
-            request.CheckerUserId = checkerUserId;
-            request.CheckerUserName = checkerUserName;
-            request.ReviewedAt = DateTime.Now;
-            request.RejectionReason = reason;
+            try
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync();
+                request.Status = ApprovalStatus.Rejected;
+                request.CheckerUserId = checkerUserId;
+                request.CheckerUserName = checkerUserName;
+                request.ReviewedAt = DateTime.UtcNow;
+                request.RejectionReason = rejectionReason;
 
-            await _approvalRepo.UpdateAsync(request);
-            return (true, "Request rejected.");
+                await _approvalRepo.UpdateAsync(request);
+                _context.Notifications.Add(new Notification
+                {
+                    RecipientUserId = request.MakerUserId,
+                    Title = "Farm request rejected",
+                    Message = $"Your farm {request.ActionType.ToString().ToLowerInvariant()} request was rejected: {rejectionReason}",
+                    CreatedOn = DateTime.UtcNow
+                });
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                await NotifyMakerAsync(request, "Farm request rejected",
+                    $"Your farm {request.ActionType.ToString().ToLowerInvariant()} request was rejected: {rejectionReason}");
+                await _notifier.PushDashboardChangedAsync();
+                return (true, "Request rejected.");
+            }
+            catch (Exception ex)
+            {
+                return (false, $"Error while rejecting the request: {ex.Message}");
+            }
+        }
+
+        // Live push (SignalR) + Gmail. Failures here must never fail the approval flow.
+        private async Task PushAndEmailAsync(IEnumerable<ApplicationUser> users, string title, string message)
+        {
+            var recipients = users.ToList();
+            await _notifier.PushToUsersAsync(recipients.Select(u => u.Id), title, message);
+
+            foreach (var user in recipients.Where(u => !string.IsNullOrWhiteSpace(u.Email)))
+            {
+                try
+                {
+                    await _emailService.SendAsync(user.Email!, $"AgriChain - {title}",
+                        $"<p>Hello {user.FullName},</p><p>{message}</p><p>- AgriChain</p>");
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Email] {ex.Message}");
+                }
+            }
+        }
+
+        private async Task NotifyMakerAsync(ApprovalRequest request, string title, string message)
+        {
+            var maker = await _userManager.FindByIdAsync(request.MakerUserId);
+            if (maker == null) return;
+            await PushAndEmailAsync(new[] { maker }, title, message);
         }
 
         private (bool, string?) ExecuteEntityAction(ApprovalRequest request)
@@ -151,32 +275,6 @@ namespace CropManagement.BLL.Service.Impelementation
                     return (res.Item1 != true, res.Item2);
                 }
             }
-            else if (request.EntityName == "Crop")
-            {
-                if (request.ActionType == ApprovalActionType.Create && request.NewValuesJson != null)
-                {
-                    var vm = JsonSerializer.Deserialize<CreatCropVM>(request.NewValuesJson);
-                    if (vm == null) return (false, "Invalid crop data.");
-                    var res = _cropService.Creat(vm);
-                    return (res.Item1 != true, res.Item2);
-                }
-                if (request.ActionType == ApprovalActionType.Update && request.NewValuesJson != null && request.EntityId.HasValue)
-                {
-                    var vm = JsonSerializer.Deserialize<EditCropVM>(request.NewValuesJson);
-                    if (vm == null) return (false, "Invalid update data.");
-                    var res = _cropService.Edit(vm, request.EntityId.Value);
-                    return (res.Item1 != true, res.Item2);
-                }
-                if (request.ActionType == ApprovalActionType.Delete && request.EntityId.HasValue)
-                {
-                    var vm = request.OldValuesJson != null
-                        ? JsonSerializer.Deserialize<DeleteCropVM>(request.OldValuesJson) ?? new DeleteCropVM()
-                        : new DeleteCropVM();
-                    var res = _cropService.Delet(vm, request.EntityId.Value);
-                    return (res.Item1 != true, res.Item2);
-                }
-            }
-
             return (false, "Unsupported entity or action.");
         }
 

@@ -1,59 +1,111 @@
-@model List<CropManagement.BLL.ModelVM.HarvestRecordVM.GetAllHarvestRecordVM>
-
+@model List<GetAllHarvestRecordVM>
 @{
     ViewData["Title"] = "Harvest Records";
+    var q = ViewBag.Q as string;
+    int page = ViewBag.Page ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+    int total = ViewBag.Total ?? Model.Count;
+    bool isAdmin = User.IsInRole("Admin");
+    string PageUrl(int p) => Url.Action("Index", new { q, page = p }) ?? "#";
+    int from = total == 0 ? 0 : ((page - 1) * 8) + 1;
+    int to = Math.Min(page * 8, total);
+    decimal totalQuantity = ViewBag.TotalQuantity ?? 0;
+    string quantityUnit = ViewBag.QuantityUnit as string ?? "";
 }
 
-<div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Harvest Records</h2>
-        <a asp-action="Create" class="btn btn-success">+ Add New Harvest Record</a>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Home" asp-action="Index">Dashboard</a> / Harvest Records</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="harvest"></i></span>Harvest Records</h1>
+        <p class="page-sub">Record harvest dates, quantities, units and related crops.</p>
     </div>
+    <div class="head-actions">
+        @if (isAdmin)
+        {
+            <a class="btn btn-light" asp-action="ExportCsv" asp-route-q="@q"><i data-ic="download" class="ic sm"></i> Export CSV</a>
+        }
+        <a data-modal class="btn btn-primary" asp-action="Create"><i data-ic="plus" class="ic sm"></i> Add Harvest</a>
+    </div>
+</div>
 
-    @if (ViewBag.ErrorMessage != null)
-    {
-        <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
-    }
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-warning">@ViewBag.ErrorMessage</div>
+}
 
-    @if (Model != null && Model.Count > 0)
+<div class="mini-stats stats-2">
+    <div class="card mini"><span class="m-ic"><i data-ic="harvest"></i></span><div><b>@total</b><small>Harvest Records</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="pkg"></i></span><div><b>@totalQuantity.ToString("N0") @quantityUnit</b><small>Total Quantity</small></div></div>
+</div>
+
+<div class="card list-card">
+    <form method="get" asp-action="Index" class="toolbar">
+        <div class="tb-search">
+            <i data-ic="search" class="ic"></i>
+            <label class="sr-only" for="listQ">Search harvests</label>
+            <input id="listQ" type="search" name="q" value="@q" placeholder="Search crop, farm or unit...">
+        </div>
+        <button type="submit" class="btn btn-light btn-sm"><i data-ic="search" class="ic sm"></i> Search</button>
+        @if (!string.IsNullOrWhiteSpace(q))
+        {
+            <a class="btn btn-light btn-sm" asp-action="Index"><i data-ic="x" class="ic sm"></i> Clear</a>
+        }
+        <span class="toolbar-note">Showing @from&ndash;@to of @total</span>
+    </form>
+
+    @if (Model.Count == 0)
     {
-        <table class="table table-striped align-middle">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Harvest Date</th>
-                    <th>Quantity</th>
-                    <th>Unit</th>
-                    <th>Crop</th>
-                    <th>Farm</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.ID</td>
-                        <td>@item.HarvestDate.ToString("yyyy-MM-dd")</td>
-                        <td>@item.Quantity</td>
-                        <td>@item.Unit</td>
-                        <td>@item.CropType</td>
-                        <td>@(item.FarmName ?? "N/A")</td>
-                        <td class="text-end">
-                            <a asp-action="Details" asp-route-id="@item.ID" class="btn btn-outline-secondary btn-sm">Details</a>
-                            <a asp-action="Edit" asp-route-id="@item.ID" class="btn btn-outline-success btn-sm">Edit</a>
-                            <a asp-action="Delete" asp-route-id="@item.ID" class="btn btn-outline-danger btn-sm">Delete</a>
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+        <div class="empty">
+            <div class="e-ic"><i data-ic="harvest"></i></div>
+            <b>No harvest records found</b>
+            <span>@(string.IsNullOrWhiteSpace(q) ? "Add a harvest record to start the distribution and traceability chain." : "Try a different crop, farm or unit.")</span>
+        </div>
     }
     else
     {
-        <div class="ac-empty">
-            <h5>No harvest records yet</h5>
-            <p>Click "Add New Harvest Record" to log the first one.</p>
+        <div class="table-wrap">
+            <table class="data">
+                <thead><tr><th>Harvest</th><th>Crop</th><th>Farm</th><th>Date</th><th>Quantity</th><th style="text-align:right">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="td-main" data-label="Harvest">
+                            <div class="cell-main">
+                                <img class="thumb" src="~/images/demo/@item.ImageName" alt="">
+                                <span><b>Harvest #@item.ID</b><small>@item.CropType</small></span>
+                            </div>
+                        </td>
+                        <td data-label="Crop"><span class="badge b-lime">@item.CropType</span></td>
+                        <td data-label="Farm">@(item.FarmName ?? "—")</td>
+                        <td data-label="Date">@item.HarvestDate.ToString("yyyy-MM-dd")</td>
+                        <td data-label="Quantity"><b>@item.Quantity.ToString("N2")</b> @item.Unit</td>
+                        <td class="td-act" data-label="Actions">
+                            <div class="actions">
+                                <a data-modal class="act v" asp-action="Details" asp-route-id="@item.ID" title="View details"><i data-ic="eye"></i></a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <a class="act e" asp-controller="Traceability" asp-action="Index" asp-route-harvestId="@item.ID" title="Trace product"><i data-ic="trace"></i></a>
+                                }
+                                <a data-modal class="act e" asp-action="Edit" asp-route-id="@item.ID" title="Edit"><i data-ic="edit"></i></a>
+                                <a data-modal class="act d" asp-action="Delete" asp-route-id="@item.ID" title="Delete"><i data-ic="trash"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="pager">
+            <span>Page @(page) of @(totalPages)</span>
+            <div class="pg">
+                <a class="@(page <= 1 ? "disabled" : "")" href="@PageUrl(page - 1)"><i data-ic="chevLeft" class="ic sm"></i></a>
+                @for (int p = 1; p <= totalPages; p++)
+                {
+                    <a class="@(p == page ? "on" : "")" href="@PageUrl(p)">@p</a>
+                }
+                <a class="@(page >= totalPages ? "disabled" : "")" href="@PageUrl(page + 1)"><i data-ic="chevRight" class="ic sm"></i></a>
+            </div>
         </div>
     }
 </div>

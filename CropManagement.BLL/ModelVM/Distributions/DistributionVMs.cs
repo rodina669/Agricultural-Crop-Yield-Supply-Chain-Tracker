@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CropManagement.BLL.ModelVM
 {
-    
+
     public class LookupItemVM
     {
         public int Id { get; set; }
@@ -29,21 +29,28 @@ namespace CropManagement.BLL.ModelVM
         [DisplayFormat(DataFormatString = "{0:yyyy-MM-dd}", ApplyFormatInEditMode = true)]
         public DateTime Date { get; set; } = DateTime.Today;
 
-       
+        public string ImageName { get; set; } = "truck.jpg";
+
         public List<LookupItemVM>? Harvests { get; set; }
         public List<LookupItemVM>? Distributors { get; set; }
     }
 
-    
+
     public class DistributionListVM
     {
         public int Id { get; set; }
+        public int HarvestRecordId { get; set; }
+        public int DistributorId { get; set; }
         public string CropName { get; set; } = "";
+        public string FarmName { get; set; } = "";
         public string DistributorName { get; set; } = "";
+        public string DistributorType { get; set; } = "";
+        public string DistributorContact { get; set; } = "";
         public decimal Quantity { get; set; }
         public string Unit { get; set; } = "";
         public DateTime Date { get; set; }
         public decimal HarvestTotal { get; set; }
-        public decimal HarvestRemaining { get; set; }   
+        public decimal HarvestRemaining { get; set; }
+        public string ImageName { get; set; } = "truck.jpg";
     }
 }

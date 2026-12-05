@@ -1,39 +1,55 @@
-@using CropManagement.DAL.Enums
 @model EditCropVM
+@{
+    ViewData["Title"] = "Edit Crop";
+    var cropId = ViewBag.CropId;
+}
 
-<form asp-controller="Crop" asp-action="SaveEdit" asp-route-id="@ViewBag.CropId" method="post">
-    <div class="form-group">
-        <label for="exampleInputCropType">CropType</label>
-        <select asp-for="CropType" asp-items="Html.GetEnumSelectList<CropType>()" class="form-control" id="exampleInputCropType" aria-describedby="CropTypeHelp">
-            <option value="">-- Select Crop Type --</option>
-        </select>
-        <small id="CropTypeHelp" class="form-text text-muted">We'll never share your CropType with anyone else.</small>
-        <span asp-validation-for="CropType" class="text-danger" role="alert"></span>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Crop" asp-action="Index">Crops</a> / Edit Crop</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="edit"></i></span>Edit Crop #@cropId</h1>
+        <p class="page-sub">Update the crop cycle dates and growth stage.</p>
     </div>
-
-    <div class="form-group">
-        <label for="exampleInputPlantingDate">PlantingDate</label>
-        <input type="date" asp-for="PlantingDate" class="form-control" id="exampleInputPlantingDate" aria-describedby="PlantingDateHelp">
-        <small id="PlantingDateHelp" class="form-text text-muted">We'll never share your PlantingDate with anyone else.</small>
-        <span asp-validation-for="PlantingDate" class="text-danger" role="alert"></span>
+    <div class="head-actions">
+        <a data-modal class="btn btn-light" asp-action="Details" asp-route-id="@cropId"><i data-ic="eye" class="ic sm"></i> View</a>
+        <a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a>
     </div>
+</div>
 
-    <div class="form-group">
-        <label for="exampleInputExpectedHarvestDate">ExpectedHarvestDate</label>
-        <input type="date" asp-for="ExpectedHarvestDate" class="form-control" id="exampleInputExpectedHarvestDate" aria-describedby="ExpectedHarvestDateHelp">
-        <small id="ExpectedHarvestDateHelp" class="form-text text-muted">We'll never share your ExpectedHarvestDate with anyone else.</small>
-        <span asp-validation-for="ExpectedHarvestDate" class="text-danger" role="alert"></span>
+<form asp-controller="Crop" asp-action="SaveEdit" asp-route-id="@cropId" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        <div class="form-grid">
+            <div class="fg">
+                <label asp-for="CropType">Crop type <em>*</em></label>
+                <select asp-for="CropType" asp-items="Html.GetEnumSelectList<CropType>()" class="inp"></select>
+                <span asp-validation-for="CropType" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="PlantingDate">Planting date <em>*</em></label>
+                <input asp-for="PlantingDate" class="inp" type="date">
+                <span asp-validation-for="PlantingDate" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="ExpectedHarvestDate">Expected harvest date <em>*</em></label>
+                <input asp-for="ExpectedHarvestDate" class="inp" type="date">
+                <span asp-validation-for="ExpectedHarvestDate" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="GrowthStage">Growth stage <em>*</em></label>
+                <select asp-for="GrowthStage" asp-items="Html.GetEnumSelectList<GrowthStage>()" class="inp"></select>
+                <span asp-validation-for="GrowthStage" class="text-danger"></span>
+            </div>
+            @{ ViewData["ImageGroup"] = "Crop"; }
+            <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Crop"))" />
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Save changes</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
     </div>
-
-    <div class="form-group">
-        <label for="exampleInputGrowthStage">GrowthStage</label>
-        <select asp-for="GrowthStage" asp-items="Html.GetEnumSelectList<GrowthStage>()" class="form-control" id="exampleInputGrowthStage" aria-describedby="GrowthStageHelp">
-            <option value="">-- Select Growth Stage --</option>
-        </select>
-        <small id="GrowthStageHelp" class="form-text text-muted">We'll never share your GrowthStage with anyone else.</small>
-        <span asp-validation-for="GrowthStage" class="text-danger" role="alert"></span>
-    </div>
-
-    <button type="submit" class="text-bg-dark">Submit</button>
-    <div asp-validation-summary="All" class="text-danger"></div>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

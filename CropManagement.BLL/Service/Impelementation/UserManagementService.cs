@@ -59,6 +59,8 @@ namespace CropManagement.BLL.Service.Impelementation
         {
             var existing = await _userManager.FindByEmailAsync(vm.Email);
             if (existing != null) return (false, "A user with this email already exists.");
+            if (vm.Role is not ("Admin" or "Employee"))
+                return (false, "Only Admin and Employee accounts are allowed.");
             if (await _roleManager.FindByNameAsync(vm.Role) == null)
                 return (false, "The selected role does not exist.");
 
@@ -85,6 +87,9 @@ namespace CropManagement.BLL.Service.Impelementation
 
         public async Task<(bool Success, string Error)> UpdateAsync(EditUserVM vm)
         {
+            if (vm.Role is not ("Admin" or "Employee"))
+                return (false, "Only Admin and Employee accounts are allowed.");
+
             var user = await _userManager.FindByIdAsync(vm.Id);
             if (user == null) return (false, "User not found.");
 
@@ -168,6 +173,8 @@ namespace CropManagement.BLL.Service.Impelementation
 
         public async Task<(bool Success, string Error)> CreateRoleAsync(string name)
         {
+            if (name.Trim() is not ("Admin" or "Employee"))
+                return (false, "Only the Admin and Employee roles are allowed.");
             if (await _roleManager.FindByNameAsync(name) != null)
                 return (false, "A role with this name already exists.");
             var result = await _roleManager.CreateAsync(new IdentityRole(name.Trim()));
@@ -180,6 +187,8 @@ namespace CropManagement.BLL.Service.Impelementation
         {
             var role = await _roleManager.FindByIdAsync(id);
             if (role == null) return (false, "Role not found.");
+            if (role.Name is "Admin" or "Employee")
+                return (false, "The Admin and Employee roles are required.");
             var users = await _userManager.GetUsersInRoleAsync(role.Name!);
             if (users.Any()) return (false, "Cannot delete a role that has users.");
             var result = await _roleManager.DeleteAsync(role);

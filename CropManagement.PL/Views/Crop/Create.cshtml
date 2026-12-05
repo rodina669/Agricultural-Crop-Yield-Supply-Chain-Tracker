@@ -1,42 +1,62 @@
-
 @model CreatCropVM
+@{
+    ViewData["Title"] = "Add Crop";
+}
 
-<form asp-controller="Crop" asp-action="SaveData" method="post">
-    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-controller="Crop" asp-action="Index">Crops</a> / Add Crop</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="crop"></i></span>Add Crop</h1>
+        <p class="page-sub">Plant a new crop cycle on one of your farms.</p>
+    </div>
+    <div class="head-actions"><a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back to crops</a></div>
+</div>
 
-    <div class="form-group">
-        <label for="exampleInputCropType">CropType</label>
-        <select asp-for="CropType" asp-items="Html.GetEnumSelectList<CropType>()" class="form-control" id="exampleInputCropType">
-            <option value="">-- Select Crop Type --</option>
-        </select>
-        <span asp-validation-for="CropType" class="text-danger" role="alert"></span>
+<form asp-controller="Crop" asp-action="SaveData" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        <div class="form-grid">
+            <div class="fg">
+                <label asp-for="CropType">Crop type <em>*</em></label>
+                <select asp-for="CropType" asp-items="Html.GetEnumSelectList<CropType>()" class="inp">
+                    <option value="">Select crop type</option>
+                </select>
+                <span asp-validation-for="CropType" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="FarmId">Farm <em>*</em></label>
+                <select asp-for="FarmId" asp-items="@(ViewBag.Farms as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)" class="inp">
+                    <option value="">Select farm</option>
+                </select>
+                <span asp-validation-for="FarmId" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="PlantingDate">Planting date <em>*</em></label>
+                <input asp-for="PlantingDate" class="inp" type="date">
+                <span asp-validation-for="PlantingDate" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="ExpectedHarvestDate">Expected harvest date <em>*</em></label>
+                <input asp-for="ExpectedHarvestDate" class="inp" type="date">
+                <span asp-validation-for="ExpectedHarvestDate" class="text-danger"></span>
+            </div>
+            <div class="fg full">
+                <label asp-for="GrowthStage">Growth stage <em>*</em></label>
+                <select asp-for="GrowthStage" asp-items="Html.GetEnumSelectList<GrowthStage>()" class="inp">
+                    <option value="">Select growth stage</option>
+                </select>
+                <span asp-validation-for="GrowthStage" class="text-danger"></span>
+            </div>
+            @{ ViewData["ImageGroup"] = "Crop"; }
+            <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Crop"))" />
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Create crop</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
     </div>
-    <div class="form-group">
-        <label for="exampleInputPlantingDate">PlantingDate</label>
-        <input type="date" asp-for="PlantingDate" class="form-control" id="exampleInputPlantingDate">
-        <span asp-validation-for="PlantingDate" class="text-danger" role="alert"></span>
-    </div>
-    <div class="form-group">
-        <label for="exampleInputExpectedHarvestDate">ExpectedHarvestDate</label>
-        <input type="date" asp-for="ExpectedHarvestDate" class="form-control" id="exampleInputExpectedHarvestDate">
-        <span asp-validation-for="ExpectedHarvestDate" class="text-danger" role="alert"></span>
-    </div>
-
-    <div class="form-group">
-        <label for="exampleInputGrowthStage">GrowthStage</label>
-        <select asp-for="GrowthStage" asp-items="Html.GetEnumSelectList<GrowthStage>()" class="form-control" id="exampleInputGrowthStage">
-            <option value="">-- Select Growth Stage --</option>
-        </select>
-        <span asp-validation-for="GrowthStage" class="text-danger" role="alert"></span>
-    </div>
-
-    <div class="form-group">
-        <label for="exampleInputFarmId">Farm</label>
-        <select asp-for="FarmId" asp-items="@(ViewBag.Farms as IEnumerable<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)" class="form-control" id="exampleInputFarmId">
-            <option value="">-- Select Farm --</option>
-        </select>
-        <span asp-validation-for="FarmId" class="text-danger" role="alert"></span>
-    </div>
-
-    <button type="submit" class="btn btn-primary mt-3">Submit</button>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

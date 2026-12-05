@@ -1,125 +1,309 @@
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using Microsoft.Extensions.Caching.Memory
+@using CropManagement.DAL.Entities
+@inject CropManagement.BLL.Service.Abstraction.IMakerCheckerService MakerCheckerService
+@inject CropManagement.DAL.Database.CropManagementDbContext Db
+@inject Microsoft.AspNetCore.Identity.UserManager<CropManagement.DAL.Entities.ApplicationUser> UserManager
+@inject IMemoryCache MemoryCache
 @{
     var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
     var area = ViewContext.RouteData.Values["area"]?.ToString();
     bool isAuth = User.Identity?.IsAuthenticated ?? false;
-    string userName = isAuth ? (User.Identity!.Name ?? "User") : "Guest";
+    var currentUser = isAuth ? await UserManager.GetUserAsync(User) : null;
+    string userName = currentUser?.FullName is { Length: > 0 } fullName ? fullName : (User.Identity?.Name ?? "Guest");
     string initials = userName.Length >= 2 ? userName.Substring(0, 2).ToUpper() : userName.ToUpper();
-    string role = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Checker") ? "Checker" : User.IsInRole("Maker") ? "Maker" : (isAuth ? "User" : "Not signed in");
+    bool isAdmin = User.IsInRole("Admin");
+    string role = isAdmin ? "Administrator" : isAuth ? "Employee" : "Not signed in";
+    string email = currentUser?.Email ?? User.Identity?.Name ?? "";
+    int pendingFarmApprovals = isAdmin ? await MakerCheckerService.GetPendingFarmRequestCountAsync() : 0;
+
+    List<Notification> notifications = new();
+    int unreadNotifications = 0;
+    if (isAuth && currentUser != null)
+    {
+        notifications = await Db.Notifications
+            .Where(n => n.RecipientUserId == currentUser.Id)
+            .OrderByDescending(n => n.CreatedOn)
+            .Take(4)
+            .AsNoTracking()
+            .ToListAsync();
+        unreadNotifications = await Db.Notifications.CountAsync(n => n.RecipientUserId == currentUser.Id && !n.IsRead);
+    }
+
+    var navigationCounts = await MemoryCache.GetOrCreateAsync("navigation-counts", async entry =>
+    {
+        entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromSeconds(20);
+        return new
+        {
+            Farms = await Db.Farms.CountAsync(),
+            Crops = await Db.Crops.CountAsync(),
+            CareOperations = await Db.CareOperations.CountAsync(),
+            HarvestRecords = await Db.HarvestRecords.CountAsync(),
+            Distributors = await Db.Distributors.CountAsync(),
+            Distributions = await Db.Distributions.CountAsync()
+        };
+    }) ?? throw new InvalidOperationException("Navigation counts could not be loaded.");
+    int farmCount = navigationCounts.Farms;
+    int cropCount = navigationCounts.Crops;
+    int operationCount = navigationCounts.CareOperations;
+    int harvestCount = navigationCounts.HarvestRecords;
+    int distributorCount = navigationCounts.Distributors;
+    int distributionCount = navigationCounts.Distributions;
+
     string Active(string c) => string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase) && area == null ? "active" : "";
+    string Ago(DateTime value)
+    {
+        var span = DateTime.UtcNow - value;
+        if (span.TotalMinutes < 1) return "just now";
+        if (span.TotalMinutes < 60) return $"{(int)span.TotalMinutes} min ago";
+        if (span.TotalHours < 24) return $"{(int)span.TotalHours} h ago";
+        if (span.TotalDays < 30) return $"{(int)span.TotalDays} d ago";
+        return value.ToString("MMM dd, yyyy");
+    }
 }
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#06451B" />
     <title>@ViewData["Title"] - AgriChain</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/agrichain.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/app-shell.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/app-components.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/reference-design.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/app-custom.css" asp-append-version="true" />
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem("agrichain-mvc:theme");
+                var theme = saved === "dark" || saved === "light"
+                    ? saved
+                    : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+                document.documentElement.dataset.theme = theme;
+                document.documentElement.style.colorScheme = theme;
+            } catch (e) { }
+        })();
+    </script>
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="app-body">
 <div class="app" id="app">
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-        <a class="sb-brand" asp-area="" asp-controller="Home" asp-action="Index">
-            <img src="~/images/logo.png" alt="">
-            <div><b>AgriChain-MVC</b><small>From Farm to Market...<br>with Full Traceability</small></div>
-        </a>
+        @if (isAdmin)
+        {
+            <a class="sb-brand" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                <img src="~/images/logo.png" alt="">
+                <div><b>AgriChain</b><small>From Farm to Market...<br>with Full Traceability</small></div>
+            </a>
+        }
+        else
+        {
+            <a class="sb-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                <img src="~/images/logo.png" alt="">
+                <div><b>AgriChain</b><small>From Farm to Market...<br>with Full Traceability</small></div>
+            </a>
+        }
         <nav class="nav">
             <div class="nav-label">Main</div>
-            <a class="@Active("Home")" asp-area="" asp-controller="Home" asp-action="Index"><span>Home</span></a>
-            <div class="nav-label">Management</div>
-            <a class="@Active("Farm")" asp-area="" asp-controller="Farm" asp-action="Index"><span>Farms</span></a>
-            <a class="@Active("Crop")" asp-area="" asp-controller="Crop" asp-action="Index"><span>Crops</span></a>
-            <a class="@Active("CareOperations")" asp-area="" asp-controller="CareOperations" asp-action="Index"><span>Care Operations</span></a>
-            <a class="@Active("HarvestRecords")" asp-area="" asp-controller="HarvestRecords" asp-action="Index"><span>Harvest Records</span></a>
-            <a class="@Active("Distributors")" asp-area="" asp-controller="Distributors" asp-action="Index"><span>Distributors</span></a>
-            <a class="@Active("Distributions")" asp-area="" asp-controller="Distributions" asp-action="Index"><span>Distributions</span></a>
-            <div class="nav-label">Workflow</div>
-            @if (User.IsInRole("Checker") || User.IsInRole("Admin"))
+            @if (isAdmin)
             {
-                <a class="@Active("Approvals")" asp-area="" asp-controller="Approvals" asp-action="Index"><span>Approvals</span></a>
+                <a class="@(area == "Admin" && ctrl == "Dashboard" ? "active" : "")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index" title="Dashboard">
+                    <i data-ic="dashboard"></i><span>Dashboard</span>
+                </a>
             }
-            <a asp-area="" asp-controller="Approvals" asp-action="MyRequests"><span>My Requests</span></a>
-            <div class="nav-label">Insights</div>
-            <a class="@Active("Reports")" asp-area="" asp-controller="Reports" asp-action="Index"><span>Reports</span></a>
-            <a class="@Active("Traceability")" asp-area="" asp-controller="Traceability" asp-action="Index"><span>Traceability</span></a>
-            @if (User.IsInRole("Admin"))
+            else
+            {
+                <a class="@Active("Home")" asp-area="" asp-controller="Home" asp-action="Index" title="Home">
+                    <i data-ic="home"></i><span>Home</span>
+                </a>
+            }
+            <div class="nav-label">Management</div>
+            <a class="@Active("Farm")" asp-area="" asp-controller="Farm" asp-action="Index" title="Farms">
+                <i data-ic="farm"></i><span>Farms</span><em class="count">@farmCount</em>
+            </a>
+            <a class="@Active("Crop")" asp-area="" asp-controller="Crop" asp-action="Index" title="Crops">
+                <i data-ic="crop"></i><span>Crops</span><em class="count">@cropCount</em>
+            </a>
+            <a class="@Active("CareOperations")" asp-area="" asp-controller="CareOperations" asp-action="Index" title="Care Operations">
+                <i data-ic="care"></i><span>Care Operations</span><em class="count">@operationCount</em>
+            </a>
+            <a class="@Active("HarvestRecords")" asp-area="" asp-controller="HarvestRecords" asp-action="Index" title="Harvest Records">
+                <i data-ic="harvest"></i><span>Harvest Records</span><em class="count">@harvestCount</em>
+            </a>
+            <a class="@Active("Distributors")" asp-area="" asp-controller="Distributors" asp-action="Index" title="Distributors">
+                <i data-ic="handshake"></i><span>Distributors</span><em class="count">@distributorCount</em>
+            </a>
+            <a class="@Active("Distributions")" asp-area="" asp-controller="Distributions" asp-action="Index" title="Distributions">
+                <i data-ic="truck"></i><span>Distributions</span><em class="count">@distributionCount</em>
+            </a>
+            @if (isAuth && !isAdmin)
+            {
+                <div class="nav-label">Workflow</div>
+                <a class="@Active("Approvals")" asp-area="" asp-controller="Approvals" asp-action="MyRequests" title="My Requests">
+                    <i data-ic="clock"></i><span>My Requests</span>
+                </a>
+            }
+            @if (isAdmin)
             {
                 <div class="nav-label">Administration</div>
-                <a class="@(area == "Admin" ? "active" : "")" href="/Admin/Dashboard"><span>Admin Dashboard</span></a>
-                <a asp-area="Admin" asp-controller="Users" asp-action="Index"><span>Users</span></a>
-                <a asp-area="Admin" asp-controller="Roles" asp-action="Index"><span>Roles</span></a>
+                <a class="@Active("Approvals")" asp-area="" asp-controller="Approvals" asp-action="Index" title="Farm Approvals">
+                    <i data-ic="check"></i><span>Farm Approvals</span>
+                    @if (pendingFarmApprovals > 0)
+                    {
+                        <em class="count">@pendingFarmApprovals</em>
+                    }
+                </a>
+                <a class="@Active("Traceability")" asp-area="" asp-controller="Traceability" asp-action="Index" title="Traceability">
+                    <i data-ic="trace"></i><span>Traceability</span>
+                </a>
+                <a class="@Active("Reports")" asp-area="" asp-controller="Reports" asp-action="Index" title="Reports">
+                    <i data-ic="reports"></i><span>Reports</span>
+                </a>
+                <a class="@(area == "Admin" && ctrl == "Users" ? "active" : "")" asp-area="Admin" asp-controller="Users" asp-action="Index" title="Users">
+                    <i data-ic="user"></i><span>Users</span>
+                </a>
             }
         </nav>
-        <div class="sb-card">
-            <img src="~/images/sprayer.jpg" alt="">
-            <div><b>Grow Smarter.</b>Harvest Better with full traceability.</div>
-        </div>
         <div class="sb-foot">
-            <button type="button" class="collapse-btn" id="collapseBtn" title="Collapse sidebar"><span>Collapse</span></button>
+            <button type="button" class="collapse-btn" id="collapseBtn" title="Collapse sidebar"><i data-ic="sidebar" class="ic sm"></i><span>Collapse</span></button>
             @if (isAuth)
             {
-                <a asp-area="" asp-controller="Account" asp-action="ChangePassword" title="Change password" style="flex:1"><span>Change password</span></a>
                 <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" style="flex:1;display:flex">
-                    <button type="submit" title="Sign out" style="flex:1"><span>Sign out</span></button>
+                    <button type="submit" title="Sign out"><i data-ic="logout" class="ic sm"></i><span>Sign out</span></button>
                 </form>
             }
             else
             {
-                <button type="button" title="Sign in" onclick="location.href='/Account/Login'"><span>Sign in</span></button>
+                <a asp-area="" asp-controller="Account" asp-action="Login" title="Sign in"><i data-ic="user" class="ic sm"></i><span>Sign in</span></a>
             }
         </div>
     </aside>
 
     <div class="main">
         <header class="topbar">
-            <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Open navigation">&#9776;</button>
+            <button class="icon-btn menu-btn" type="button" id="menuBtn" aria-label="Open navigation"><i data-ic="menu"></i></button>
+            @if (isAdmin)
+            {
+                <div class="gsearch" id="gsearchWrap">
+                    <i data-ic="search" class="ic"></i>
+                    <label class="sr-only" for="gsearch">Search farms, crops, harvests, distributors</label>
+                    <input id="gsearch" type="search" placeholder="Search farms, crops, harvests, distributors..." autocomplete="off">
+                    <kbd>/</kbd>
+                    <div class="gresults" id="gresults" hidden></div>
+                </div>
+            }
             <div class="top-right">
-                <div style="position:relative">
-                    <button class="icon-btn" type="button" id="bellBtn" aria-label="Notifications">&#128276;<span class="dot" id="bellDot" hidden>0</span></button>
-                </div>
-                <div class="user-btn">
-                    <span class="avatar">@initials</span>
-                    <span class="who"><b>@userName</b><small>@role</small></span>
-                </div>
+                <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">
+                    <span class="theme-icon theme-icon-moon"><i data-ic="moon"></i></span>
+                    <span class="theme-icon theme-icon-sun"><i data-ic="sun"></i></span>
+                </button>
+                @if (isAuth)
+                {
+                    <div style="position:relative">
+                        <button class="icon-btn" type="button" data-pop="notifPop" aria-label="Notifications" title="Notifications">
+                            <i data-ic="bell"></i>
+                            @if (unreadNotifications > 0)
+                            {
+                                <span class="dot">@(unreadNotifications > 9 ? "9+" : unreadNotifications.ToString())</span>
+                            }
+                        </button>
+                        <div class="pop" id="notifPop" hidden>
+                            <div class="pop-head">
+                                <b>Notifications</b>
+                                @if (unreadNotifications > 0)
+                                {
+                                    <form asp-area="" asp-controller="Notifications" asp-action="MarkAllRead" method="post" class="inline">
+                                        <button type="submit">Mark all as read</button>
+                                    </form>
+                                }
+                            </div>
+                            <div class="pop-list">
+                                @if (notifications.Count == 0)
+                                {
+                                    <div class="gr-empty">You are all caught up.</div>
+                                }
+                                else
+                                {
+                                    @foreach (var note in notifications)
+                                    {
+                                        <form asp-area="" asp-controller="Notifications" asp-action="MarkRead" asp-route-id="@note.ID" method="post" class="note-form">
+                                            <button type="submit" class="note @(note.IsRead ? "" : "unread")">
+                                                <span class="n-ic"><i data-ic="bell" class="ic sm"></i></span>
+                                                <span>
+                                                    <p><b>@note.Title</b><br>@note.Message</p>
+                                                    <small>@Ago(note.CreatedOn)</small>
+                                                </span>
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                            </div>
+                            <div class="pop-foot"><a asp-area="" asp-controller="Notifications" asp-action="Index">View all notifications</a></div>
+                        </div>
+                    </div>
+                }
+                @if (isAuth)
+                {
+                    <div style="position:relative">
+                        <button class="user-btn" type="button" data-pop="profilePop" aria-label="Account menu">
+                            <span class="avatar">@initials</span>
+                            <span class="who"><b>@userName</b><small>@role</small></span>
+                            <i data-ic="chevDown" class="ic sm"></i>
+                        </button>
+                        <div class="pop" id="profilePop" hidden style="width:300px">
+                            <div class="user-card">
+                                <span class="avatar">@initials</span>
+                                <div><b>@userName</b><small>@email</small></div>
+                            </div>
+                            <a class="menu-item" asp-area="" asp-controller="Account" asp-action="Profile" data-modal data-modal-title="My Profile"><i data-ic="user" class="ic sm"></i> My Profile</a>
+                            @if (isAdmin)
+                            {
+                                <a class="menu-item" asp-area="" asp-controller="Account" asp-action="ChangePassword" data-modal><i data-ic="key" class="ic sm"></i> Change password</a>
+                                <a class="menu-item" asp-area="Admin" asp-controller="Users" asp-action="Index"><i data-ic="user" class="ic sm"></i> Manage users</a>
+                                <a class="menu-item" asp-area="" asp-controller="Reports" asp-action="Index"><i data-ic="reports" class="ic sm"></i> Reports</a>
+                                <a class="menu-item" asp-area="" asp-controller="Approvals" asp-action="Index"><i data-ic="check" class="ic sm"></i> Farm approvals</a>
+                            }
+                            <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                                <button type="submit" class="menu-item danger"><i data-ic="logout" class="ic sm"></i> Sign out</button>
+                            </form>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-sm" asp-area="" asp-controller="Account" asp-action="Login">Sign in</a>
+                }
             </div>
         </header>
         <main class="page" role="main">
             @RenderBody()
         </main>
-        <footer class="page-footer">&copy; 2026 - AgriChain-MVC - Agricultural Crop Yield &amp; Supply Chain Tracker</footer>
+        <footer class="page-footer">&copy; @DateTime.Now.Year - AgriChain - Agricultural Crop Yield &amp; Supply Chain Tracker</footer>
     </div>
 </div>
-<div class="ac-toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
+<div id="modalRoot"></div>
+<div id="acModalRoot"></div>
+<div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-mark" id="toastMark">&#10003;</span>
+    <span id="toastText"></span>
+</div>
 
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-<script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/js/icons.js" asp-append-version="true"></script>
 <script>
-    (function () {
-        var app = document.getElementById('app');
-        try { if (localStorage.getItem('agrichain:collapsed')) app.classList.add('collapsed'); } catch (e) { }
-        document.getElementById('collapseBtn').addEventListener('click', function () {
-            app.classList.toggle('collapsed');
-            try { localStorage.setItem('agrichain:collapsed', app.classList.contains('collapsed') ? '1' : ''); } catch (e) { }
-        });
-        document.getElementById('menuBtn').addEventListener('click', function () { app.classList.toggle('nav-open'); });
-        document.querySelector('.main').addEventListener('click', function () { app.classList.remove('nav-open'); });
-        // used later by SignalR / controllers: showToast('text')
-        window.showToast = function (msg) {
-            var t = document.getElementById('toast');
-            document.getElementById('toastText').textContent = msg;
-            t.classList.add('show');
-            setTimeout(function () { t.classList.remove('show'); }, 3500);
-        };
-        @if (TempData["Success"] != null)
-        {
-            <text>showToast(@Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["Success"]!.ToString())));</text>
-        }
-    })();
+    window.__toast = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        TempData["Success"] != null ? new { message = TempData["Success"]!.ToString(), type = "success" }
+        : TempData["ErrorMessage"] != null ? new { message = TempData["ErrorMessage"]!.ToString(), type = "error" }
+        : TempData["Error"] != null ? new { message = TempData["Error"]!.ToString(), type = "error" }
+        : null));
 </script>
+<script src="~/js/ui.js" asp-append-version="true"></script>
+@if (isAuth)
+{
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+    <script src="~/js/notifications.js" asp-append-version="true"></script>
+}
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

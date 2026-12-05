@@ -229,6 +229,11 @@ namespace CropManagement.DAL.Migrations
                     b.Property<int>("GrowthStage")
                         .HasColumnType("int");
 
+                    b.Property<string>("ImageName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<bool?>("IsDelete")
                         .HasColumnType("bit");
 
@@ -277,6 +282,11 @@ namespace CropManagement.DAL.Migrations
                     b.Property<int>("HarvestRecordId")
                         .HasColumnType("int");
 
+                    b.Property<string>("ImageName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
                     b.Property<bool?>("IsDelete")
                         .HasColumnType("bit");
 
@@ -323,6 +333,11 @@ namespace CropManagement.DAL.Migrations
 
                     b.Property<string>("DeleteUser")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<bool?>("IsDelete")
                         .HasColumnType("bit");
@@ -377,6 +392,11 @@ namespace CropManagement.DAL.Migrations
 
                     b.Property<string>("DeleteUser")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ImageName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<bool?>("IsDelete")
                         .HasColumnType("bit");
@@ -440,6 +460,11 @@ namespace CropManagement.DAL.Migrations
 
                     b.Property<DateTime>("HarvestDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ImageName")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<bool?>("IsDelete")
                         .HasColumnType("bit");

@@ -4,11 +4,11 @@ namespace CropManagement.DAL.Repo.Abstraction
 {
     public interface IReportsRepo
     {
-        int GetDefaultYear();
+        DateTime? GetLatestActivity();
         decimal GetArea(int? farmId);
-        List<(CropType CropType, string Unit, decimal Total)> GetCropTotals(int year, int? farmId);
-        List<(string Name, DistributorType Type, string Unit, decimal Qty)> GetDistribution(int year, int? farmId);
-        List<(string FarmName, CropType CropType, GrowthStage Stage, DateTime PlantingDate, DateTime ExpectedHarvestDate)> GetCropsInProgress(int? farmId);
         List<(int Id, string Name)> GetFarmOptions();
+        List<(DateTime Date, decimal Quantity, string Unit, CropType CropType)> GetHarvestRows(DateTime from, DateTime to, int? farmId, CropType? cropType);
+        List<(DateTime Date, decimal Quantity, DistributorType Type)> GetDistributionRows(DateTime from, DateTime to, int? farmId, CropType? cropType);
+        List<(string Farm, decimal Area, int Crops, decimal Quantity)> GetFarmPerformance(DateTime from, DateTime to, CropType? cropType);
     }
 }

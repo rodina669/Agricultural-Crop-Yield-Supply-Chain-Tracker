@@ -1,53 +1,57 @@
 @model CropManagement.BLL.ModelVM.DistributionVM
 @{
-    ViewData["Title"] = "Create Distribution";
+    ViewData["Title"] = "Add Distribution";
 }
 
-<h1>Create Distribution</h1>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Distributions</a> / Add Distribution</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="truck"></i></span>Add Distribution</h1>
+        <p class="page-sub">Send part of a harvest to a distributor. You cannot distribute more than the harvest quantity.</p>
+    </div>
+    <div class="head-actions"><a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a></div>
+</div>
 
-<div class="row">
-    <div class="col-md-6">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="mb-3">
-                <label asp-for="HarvestRecordId" class="form-label">Harvest</label>
-                <select asp-for="HarvestRecordId" class="form-select"
-                        asp-items="@(new SelectList(Model.Harvests, "Id", "Text", Model.HarvestRecordId))">
-                    <option value="">-- Select Harvest --</option>
+<form asp-action="Create" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        <div class="form-grid">
+            <div class="fg full">
+                <label asp-for="HarvestRecordId">Harvest <em>*</em></label>
+                <select asp-for="HarvestRecordId" class="inp"
+                        asp-items="@(new SelectList(Model.Harvests ?? new(), "Id", "Text", Model.HarvestRecordId))">
+                    <option value="">Select harvest</option>
                 </select>
                 <span asp-validation-for="HarvestRecordId" class="text-danger"></span>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="DistributorId" class="form-label">Distributor</label>
-                <select asp-for="DistributorId" class="form-select"
-                        asp-items="@(new SelectList(Model.Distributors, "Id", "Text", Model.DistributorId))">
-                    <option value="">-- Select Distributor --</option>
+            <div class="fg full">
+                <label asp-for="DistributorId">Distributor <em>*</em></label>
+                <select asp-for="DistributorId" class="inp"
+                        asp-items="@(new SelectList(Model.Distributors ?? new(), "Id", "Text", Model.DistributorId))">
+                    <option value="">Select distributor</option>
                 </select>
                 <span asp-validation-for="DistributorId" class="text-danger"></span>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="Quantity" class="form-label"></label>
-                <input asp-for="Quantity" class="form-control" />
+            <div class="fg">
+                <label asp-for="Quantity">Quantity <em>*</em></label>
+                <input asp-for="Quantity" class="inp" type="number" step="0.01" min="0.01">
                 <span asp-validation-for="Quantity" class="text-danger"></span>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="Date" class="form-label"></label>
-                <input asp-for="Date" type="date" class="form-control" />
+            <div class="fg">
+                <label asp-for="Date">Delivery date <em>*</em></label>
+                <input asp-for="Date" class="inp" type="date">
                 <span asp-validation-for="Date" class="text-danger"></span>
             </div>
-
-            <button type="submit" class="btn btn-success">Create</button>
-            <a asp-action="Index" class="btn btn-secondary">Back</a>
-        </form>
+            @{ ViewData["ImageGroup"] = "Distribution"; }
+            <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Distribution"))" />
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Create distribution</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
     </div>
-</div>
+</form>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

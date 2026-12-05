@@ -1,97 +1,49 @@
 @model CropManagement.BLL.ModelVM.Home.HomeVM
+@using System.Globalization
 @{
     ViewData["Title"] = "Home";
     var hour = DateTime.Now.Hour;
-    var greet = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
-    var who = User.Identity?.IsAuthenticated == true ? User.Identity!.Name : "Farm Manager";
+    var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+    var userName = User.Identity?.Name ?? "Employee";
+    var firstName = userName.Contains('@') ? userName.Split('@')[0] : userName.Split(' ')[0];
+    var today = DateTime.Now.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture);
+
+    var actions = new (string Controller, string Label, string Icon, string Description)[]
+    {
+        ("Farm", "Add Farm", "farm", "Register a new farm"),
+        ("Crop", "Add Crop", "crop", "Add a crop to a farm"),
+        ("CareOperations", "Add Care Operation", "care", "Plan or record field care"),
+        ("HarvestRecords", "Add Harvest", "harvest", "Record a new harvest"),
+        ("Distributors", "Add Distributor", "handshake", "Register a supply partner"),
+        ("Distributions", "Add Distribution", "truck", "Create a new distribution")
+    };
 }
 
 <section class="hero">
-    <img src="~/images/hero.jpg" alt="">
+    <img src="~/images/hero.jpg" alt="Green crop fields at sunrise">
     <div class="hero-in">
         <div>
-            <small>@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</small>
-            <h2>Good @greet, @who!</h2>
-            <p>Here is what is happening across your farms, crops and harvest records today.</p>
-            <div class="qa">
-                <a class="btn btn-primary" asp-controller="HarvestRecords" asp-action="Create">+ Record Harvest</a>
-                <a class="btn btn-ghost" asp-controller="Reports" asp-action="Index">View Reports</a>
-            </div>
-        </div>
-        <div class="glass">
-            <div><b>@Model.FarmCount</b><small>Farms</small></div>
-            <div><b>@Model.CropCount</b><small>Crops</small></div>
-            <div><b>@Model.HarvestTotal.ToString("N0")</b><small>Total harvested</small></div>
+            <small><i data-ic="sun" class="ic sm"></i> @today</small>
+            <h2>@greeting, @firstName!</h2>
+            <p>Quickly add records and manage the agricultural workflow.</p>
         </div>
     </div>
 </section>
 
-<div class="stats">
-    <a class="card stat" asp-controller="Farm" asp-action="Index">
-        <span class="s-ic t1">&#9671;</span><b>@Model.FarmCount</b><small>Total Farms</small>
-        <span class="trend">@Model.TotalArea.ToString("N2") feddan managed</span>
-    </a>
-    <a class="card stat" asp-controller="Crop" asp-action="Index">
-        <span class="s-ic t2">&#9847;</span><b>@Model.CropCount</b><small>Total Crops</small>
-        <span class="trend">Current crop records</span>
-    </a>
-    <a class="card stat" asp-controller="CareOperations" asp-action="Index">
-        <span class="s-ic t3">&#9719;</span><b>@Model.CareOperationCount</b><small>Care Operations</small>
-        <span class="trend">Field activity logs</span>
-    </a>
-    <a class="card stat" asp-controller="HarvestRecords" asp-action="Index">
-        <span class="s-ic t4">&#9638;</span><b>@Model.HarvestCount</b><small>Harvest Records</small>
-        <span class="trend">@Model.HarvestTotal.ToString("N2") total quantity</span>
-    </a>
-    <a class="card stat" asp-controller="Reports" asp-action="Index">
-        <span class="s-ic t5">&#9637;</span><b>Report</b><small>Analytics</small>
-        <span class="trend">Open annual productivity</span>
-    </a>
+<div class="page-head page-head-gap">
+    <div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="plus"></i></span>Quick Actions</h1>
+        <p class="page-sub">Choose a record type to open its form immediately.</p>
+    </div>
 </div>
 
-<div class="grid g-1-1">
-    <section class="card">
-        <div class="card-head"><h3>Recent Farms</h3><a asp-controller="Farm" asp-action="Index">View all</a></div>
-        <div class="card-body">
-            @if (Model.RecentFarms.Count == 0)
-            {
-                <p class="muted">No farms have been added yet.</p>
-            }
-            else
-            {
-                <div class="rlist">
-                    @foreach (var farm in Model.RecentFarms)
-                    {
-                        <a class="ritem" asp-controller="Farm" asp-action="Details" asp-route-id="@farm.ID">
-                            <span class="f-ic">&#9671;</span>
-                            <span><b>@farm.Name</b><small>@farm.Location</small></span>
-                            <span class="r-end">@farm.Area.ToString("N2") feddan</span>
-                        </a>
-                    }
-                </div>
-            }
-        </div>
-    </section>
-    <section class="card">
-        <div class="card-head"><h3>Recent Harvests</h3><a asp-controller="HarvestRecords" asp-action="Index">View all</a></div>
-        <div class="card-body">
-            @if (Model.RecentHarvests.Count == 0)
-            {
-                <p class="muted">No harvest records have been added yet.</p>
-            }
-            else
-            {
-                <div class="rlist">
-                    @foreach (var harvest in Model.RecentHarvests)
-                    {
-                        <a class="ritem" asp-controller="HarvestRecords" asp-action="Details" asp-route-id="@harvest.ID">
-                            <span class="f-ic">&#9638;</span>
-                            <span><b>@harvest.CropType</b><small>@harvest.HarvestDate.ToString("yyyy-MM-dd")</small></span>
-                            <span class="r-end">@harvest.Quantity.ToString("N2") @harvest.Unit</span>
-                        </a>
-                    }
-                </div>
-            }
-        </div>
-    </section>
+<div class="quick-actions-grid">
+    @foreach (var action in actions)
+    {
+        <a class="quick-action-card" data-modal asp-area="" asp-controller="@action.Controller" asp-action="Create">
+            <span class="quick-action-icon"><i data-ic="@action.Icon" class="ic"></i></span>
+            <span class="quick-action-copy"><b>@action.Label</b><small>@action.Description</small></span>
+            <i data-ic="chevRight" class="ic sm"></i>
+        </a>
+    }
 </div>

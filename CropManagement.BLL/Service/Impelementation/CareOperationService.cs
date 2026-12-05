@@ -70,7 +70,9 @@ namespace CropManagement.BLL.Service.Impelementation
                     Notes = result.Item3.Notes,
                     CropId = result.Item3.CropId,
                     CropType = result.Item3.Crop.CropType,
-                    FarmName = result.Item3.Crop.Farm?.Name
+                    FarmName = result.Item3.Crop.Farm?.Name,
+                    CropImageName = result.Item3.Crop.ImageName,
+                    FarmImageName = result.Item3.Crop.Farm?.ImageName ?? result.Item3.Crop.ImageName
                 };
 
                 return (false, null, operationVM);

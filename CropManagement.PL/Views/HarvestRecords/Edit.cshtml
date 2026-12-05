@@ -1,48 +1,56 @@
 @model CropManagement.BLL.ModelVM.HarvestRecordVM.EditHarvestRecordVM
-
 @{
     ViewData["Title"] = "Edit Harvest Record";
+    var harvestId = ViewBag.HarvestRecordId;
 }
 
-<div class="container mt-4">
-    <h2>Edit Harvest Record</h2>
-    <hr />
-
-    <div class="row">
-        <div class="col-md-6">
-            <form asp-action="Edit" asp-route-id="@ViewBag.HarvestRecordId" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-                <input type="hidden" asp-for="ID" />
-
-                <div class="mb-3">
-                    <label asp-for="HarvestDate" class="form-label">Harvest Date</label>
-                    <input asp-for="HarvestDate" type="date" class="form-control" />
-                    <span asp-validation-for="HarvestDate" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Quantity" class="form-label">Quantity</label>
-                    <input asp-for="Quantity" type="number" step="0.01" class="form-control" />
-                    <span asp-validation-for="Quantity" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="Unit" class="form-label">Unit</label>
-                    <input asp-for="Unit" class="form-control" />
-                    <span asp-validation-for="Unit" class="text-danger"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="CropId" class="form-label">Crop</label>
-                    <select asp-for="CropId" asp-items="ViewBag.Crops" class="form-select">
-                        <option value="">-- Select Crop --</option>
-                    </select>
-                    <span asp-validation-for="CropId" class="text-danger"></span>
-                </div>
-
-                <button type="submit" class="btn btn-warning">Update</button>
-                <a asp-action="Index" class="btn btn-secondary">Back to List</a>
-            </form>
-        </div>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Harvest Records</a> / Edit</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="edit"></i></span>Edit Harvest #@harvestId</h1>
+        <p class="page-sub">Correct the harvest date, quantity or unit.</p>
+    </div>
+    <div class="head-actions">
+        <a data-modal class="btn btn-light" asp-action="Details" asp-route-id="@harvestId"><i data-ic="eye" class="ic sm"></i> View</a>
+        <a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a>
     </div>
 </div>
+
+<form asp-action="Edit" asp-route-id="@harvestId" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        <input type="hidden" asp-for="ID" />
+        <div class="form-grid">
+            <div class="fg">
+                <label asp-for="HarvestDate">Harvest date <em>*</em></label>
+                <input asp-for="HarvestDate" class="inp" type="date">
+                <span asp-validation-for="HarvestDate" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="CropId">Crop <em>*</em></label>
+                <select asp-for="CropId" asp-items="ViewBag.Crops" class="inp"></select>
+                <span asp-validation-for="CropId" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="Quantity">Quantity <em>*</em></label>
+                <input asp-for="Quantity" class="inp" type="number" step="0.01" min="0.01">
+                <span asp-validation-for="Quantity" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="Unit">Unit <em>*</em></label>
+                <input asp-for="Unit" class="inp">
+                <span asp-validation-for="Unit" class="text-danger"></span>
+            </div>
+            @{ ViewData["ImageGroup"] = "Harvest"; }
+            <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Harvest"))" />
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Save changes</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

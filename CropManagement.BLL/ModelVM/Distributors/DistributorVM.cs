@@ -9,13 +9,15 @@ namespace CropManagement.BLL.ModelVM
 
         [Required(ErrorMessage = "Distributor name is required")]
         [StringLength(100, MinimumLength = 5, ErrorMessage = "Name must be between 5 and 100 characters")]
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Distributor type is required")]
         public DistributorType? Type { get; set; }
 
         [Required(ErrorMessage = "Contact is required")]
         [StringLength(100, MinimumLength = 5, ErrorMessage = "Contact must be between 5 and 100 characters")]
-        public string Contact { get; set; }
+        public string Contact { get; set; } = string.Empty;
+
+        public string ImageName { get; set; } = "market.jpg";
     }
 }

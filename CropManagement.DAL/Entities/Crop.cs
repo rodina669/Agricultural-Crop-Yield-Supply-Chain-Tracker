@@ -31,15 +31,18 @@ namespace CropManagement.DAL.Entities
         [Required(ErrorMessage = "Growth stage is required")]
         public GrowthStage GrowthStage { get; set; }
 
+        [MaxLength(40)]
+        public string ImageName { get; set; } = "wheat.jpg";
+
         [ForeignKey("Farm")]
         public int FarmId { get; set; }
 
-        public Farm Farm { get; set; }
+        public Farm Farm { get; set; } = null!;
 
         public List<CareOperation>? CareOperations { get; set; }
 
         public List<HarvestRecord>? HarvestRecords { get; set; }
-    
+
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (ExpectedHarvestDate <= PlantingDate)

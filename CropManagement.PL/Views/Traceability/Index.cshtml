@@ -1,4 +1,4 @@
-@model CropManagement.BLL.ModelVM.TraceabilityVM
+@model TraceabilityVM
 @{
     ViewData["Title"] = "Traceability";
 }
@@ -6,102 +6,132 @@
 <div class="page-head">
     <div>
         <div class="crumbs"><a asp-controller="Home" asp-action="Index">Dashboard</a> / Traceability</div>
-        <h1 class="page-title">Traceability</h1>
-        <p class="page-sub">Select a harvest to trace it from the farm to the distributors.</p>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="trace"></i></span>Traceability</h1>
+        <p class="page-sub">Follow a harvest from the farm, through the crop cycle, to every distributor.</p>
     </div>
 </div>
 
-<form asp-action="Index" method="get" class="row g-2 mb-4">
-    <div class="col-md-8">
-        <select name="harvestId" class="form-select"
+<div class="card no-print" style="margin-bottom:18px">
+    <form asp-action="Index" method="get" class="trace-search">
+        <label class="sr-only" for="traceSel">Select harvest lot</label>
+        <select class="sel" id="traceSel" name="harvestId"
                 asp-items="@(new SelectList(Model.Harvests, "Id", "Text", Model.SelectedHarvestId))">
-            <option value="">-- Select Harvest --</option>
+            <option value="">Select a harvest lot to trace</option>
         </select>
-    </div>
-    <div class="col-md-4">
-        <button type="submit" class="btn btn-primary">Show</button>
-    </div>
-</form>
+        <button class="btn btn-primary" type="submit"><i data-ic="trace" class="ic sm"></i> Track Product</button>
+        <button class="btn btn-light" type="button" data-print><i data-ic="printer" class="ic sm"></i> Print</button>
+    </form>
+</div>
 
 @if (Model.SelectedHarvestId != null && !Model.HasResult)
 {
-    <div class="alert alert-warning">Harvest not found.</div>
+    <div class="alert alert-warning">Harvest not found. Choose another harvest lot.</div>
 }
 
-@if (Model.HasResult)
+@if (!Model.HasResult)
 {
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-header text-white" style="background:#087A25">1. Farm</div>
-                <div class="card-body">
-                    <p class="mb-1"><strong>Name:</strong> @Model.FarmName</p>
-                    <p class="mb-1"><strong>Location:</strong> @Model.FarmLocation</p>
-                    <p class="mb-1"><strong>Owner:</strong> @Model.FarmOwner</p>
-                    <p class="mb-0"><strong>Area:</strong> @Model.FarmArea.ToString("0.##") feddan</p>
+    <div class="card">
+        <div class="empty">
+            <div class="e-ic"><i data-ic="trace"></i></div>
+            <b>Select a harvest to trace</b>
+            <span>Choose a harvest lot above to see its farm, crop cycle and distribution history.</span>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card" style="margin-bottom:18px">
+        <div class="trace-hero">
+            <img src="~/images/demo/@Model.FarmImageName" alt="Farm field">
+            <div>
+                <span class="badge b-green">Trace complete</span>
+                <h2>@Model.CropName from @Model.FarmName</h2>
+                <p class="muted" style="margin:0">Harvested @Model.HarvestQuantity.ToString("N2") @Model.Unit on @Model.HarvestDate.ToString("MMMM dd, yyyy").</p>
+                <div class="trace-facts">
+                    <span><i data-ic="pin" class="ic sm"></i> <b>@Model.FarmLocation</b></span>
+                    <span><i data-ic="user" class="ic sm"></i> <b>@Model.FarmOwner</b></span>
+                    <span><i data-ic="layers" class="ic sm"></i> <b>@Model.FarmArea.ToString("N2")</b> feddan</span>
+                    <span><i data-ic="leaf" class="ic sm"></i> <b>@Model.GrowthStage</b></span>
                 </div>
             </div>
         </div>
-
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-header text-white" style="background:#087A25">2. Crop</div>
-                <div class="card-body">
-                    <p class="mb-1"><strong>Type:</strong> @Model.CropName</p>
-                    <p class="mb-1"><strong>Planted:</strong> @Model.PlantingDate.ToString("yyyy-MM-dd")</p>
-                    <p class="mb-1"><strong>Expected Harvest:</strong> @Model.ExpectedHarvestDate.ToString("yyyy-MM-dd")</p>
-                    <p class="mb-0"><strong>Stage:</strong> @Model.GrowthStage</p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card h-100">
-                <div class="card-header text-white" style="background:#087A25">3. Harvest</div>
-                <div class="card-body">
-                    <p class="mb-1"><strong>Date:</strong> @Model.HarvestDate.ToString("yyyy-MM-dd")</p>
-                    <p class="mb-0"><strong>Quantity:</strong> @Model.HarvestQuantity.ToString("0.##") @Model.Unit</p>
-                </div>
-            </div>
+        <div class="timeline">
+            <div class="fill"></div>
+            <div class="step done"><span class="s-dot"><i data-ic="farm" class="ic sm"></i></span><span><b>Farm Origin</b><small>@Model.FarmName</small></span></div>
+            <div class="step done"><span class="s-dot"><i data-ic="crop" class="ic sm"></i></span><span><b>Planting</b><small>@Model.PlantingDate.ToString("yyyy-MM-dd")</small></span></div>
+            <div class="step done"><span class="s-dot"><i data-ic="care" class="ic sm"></i></span><span><b>Care Operations</b><small>@Model.CareOperationCount recorded</small></span></div>
+            <div class="step done"><span class="s-dot"><i data-ic="harvest" class="ic sm"></i></span><span><b>Harvest</b><small>@Model.HarvestDate.ToString("yyyy-MM-dd")</small></span></div>
+            <div class="step done"><span class="s-dot"><i data-ic="truck" class="ic sm"></i></span><span><b>Distribution</b><small>@Model.Distributors.Count deliveries</small></span></div>
+            <div class="step done"><span class="s-dot"><i data-ic="check" class="ic sm"></i></span><span><b>Delivered</b><small>@Model.Remaining.ToString("N2") @Model.Unit left</small></span></div>
         </div>
     </div>
 
-    <h4>4. Distributors</h4>
+    <div class="trace-grid">
+        <section class="card tcard">
+            <div class="tcard-img"><img src="~/images/demo/@Model.FarmImageName" alt=""><span><i data-ic="farm" class="ic sm"></i> 1 &middot; Farm</span></div>
+            <div class="kv">
+                <div><small>Name</small>@Model.FarmName</div>
+                <div><small>Location</small>@Model.FarmLocation</div>
+                <div><small>Owner</small>@Model.FarmOwner</div>
+                <div><small>Area</small>@Model.FarmArea.ToString("N2") feddan</div>
+            </div>
+        </section>
+        <section class="card tcard">
+            <div class="tcard-img"><img src="~/images/demo/@Model.CropImageName" alt=""><span><i data-ic="crop" class="ic sm"></i> 2 &middot; Crop</span></div>
+            <div class="kv">
+                <div><small>Type</small>@Model.CropName</div>
+                <div><small>Planted</small>@Model.PlantingDate.ToString("yyyy-MM-dd")</div>
+                <div><small>Expected harvest</small>@Model.ExpectedHarvestDate.ToString("yyyy-MM-dd")</div>
+                <div><small>Growth stage</small>@Model.GrowthStage</div>
+            </div>
+        </section>
+        <section class="card tcard">
+            <div class="tcard-img"><img src="~/images/demo/@Model.HarvestImageName" alt=""><span><i data-ic="harvest" class="ic sm"></i> 3 &middot; Harvest</span></div>
+            <div class="kv">
+                <div><small>Harvest date</small>@Model.HarvestDate.ToString("yyyy-MM-dd")</div>
+                <div><small>Quantity</small>@Model.HarvestQuantity.ToString("N2") @Model.Unit</div>
+                <div><small>Total distributed</small>@Model.TotalDistributed.ToString("N2") @Model.Unit</div>
+                <div><small>Remaining</small>@Model.Remaining.ToString("N2") @Model.Unit</div>
+            </div>
+        </section>
+        <section class="card tcard">
+            <div class="tcard-img"><img src="~/images/demo/@Model.DistributionImageName" alt=""><span><i data-ic="truck" class="ic sm"></i> 4 &middot; Distribution</span></div>
+            <div class="kv">
+                <div><small>Deliveries</small>@Model.Distributors.Count</div>
+                <div><small>Total distributed</small>@Model.TotalDistributed.ToString("N2") @Model.Unit</div>
+                <div><small>Remaining</small>@Model.Remaining.ToString("N2") @Model.Unit</div>
+                <div><small>Unit</small>@Model.Unit</div>
+            </div>
+        </section>
+    </div>
 
-    @if (!Model.Distributors.Any())
-    {
-        <p class="text-muted">This harvest has not been distributed yet.</p>
-    }
-    else
-    {
-        <table class="table table-striped">
-            <thead>
-                <tr>
-                    <th>Distributor</th>
-                    <th>Type</th>
-                    <th>Contact</th>
-                    <th>Quantity</th>
-                    <th>Date</th>
-                </tr>
-            </thead>
-            <tbody>
+    <section class="card dist-card" style="margin-top:18px">
+        <div class="dist-hero">
+            <img src="~/images/demo/@Model.DistributionImageName" alt="Delivery truck">
+            <span class="dist-badge"><i data-ic="truck" class="ic sm"></i> @Model.Distributors.Count &middot; Distribution Records</span>
+        </div>
+        @if (!Model.Distributors.Any())
+        {
+            <div class="empty"><div class="e-ic"><i data-ic="handshake"></i></div><b>This harvest has not been distributed yet</b><span>Create a distribution to extend the traceability chain.</span></div>
+        }
+        else
+        {
+            <div class="dist-list">
                 @foreach (var d in Model.Distributors)
                 {
-                    <tr>
-                        <td>@d.DistributorName</td>
-                        <td>@d.DistributorType</td>
-                        <td>@d.Contact</td>
-                        <td>@d.Quantity.ToString("0.##") @Model.Unit</td>
-                        <td>@d.Date.ToString("yyyy-MM-dd")</td>
-                    </tr>
+                    <div class="dist-row">
+                        <img class="dist-thumb" src="~/images/demo/@d.ImageName" alt="">
+                        <div class="dist-main">
+                            <b>@d.DistributorName</b>
+                            <small>@d.DistributorType &middot; @d.Contact</small>
+                        </div>
+                        <div class="dist-qty">
+                            <b>@d.Quantity.ToString("N0") @Model.Unit</b>
+                            <small>@d.Date.ToString("MMM dd, yyyy")</small>
+                        </div>
+                    </div>
                 }
-            </tbody>
-        </table>
-    }
-
-    <div class="alert alert-info">
-        <strong>Total distributed:</strong> @Model.TotalDistributed.ToString("0.##") @Model.Unit
-        &nbsp;|&nbsp;
-        <strong>Remaining:</strong> @Model.Remaining.ToString("0.##") @Model.Unit
-    </div>
+            </div>
+        }
+    </section>
 }

@@ -1,31 +1,60 @@
-
 @model EditFarmVM
-<form asp-controller="Farm" asp-action="SaveEdit" asp-route-id="@ViewBag.FarmId" method="post">
-    <div class="form-group">
-        <label for="exampleInputName">Name</label>
-        <input type="text" asp-for="Name" class="form-control" id="exampleInputName" aria-describedby="namelHelp">
-        <small id="nameHelp" class="form-text text-muted">We'll never share your Name with anyone else.</small>
-        <span asp-validation-for="Name" class="text-danger" role="alert"></span>
-    </div>
-    <div class="form-group">
-        <label for="exampleInputLocation">Location</label>
-        <input type="text" asp-for="Location" class="form-control" id="exampleInputLocation" aria-describedby="LocationHelp">
-        <small id="LocationHelp" class="form-text text-muted">We'll never share your Location with anyone else.</small>
-        <span asp-validation-for="Location" class="text-danger" role="alert"></span>
-    </div>
-    <div class="form-group">
-        <label for="exampleInputArea">Area</label>
-        <input type="number" step="any" asp-for="Area" class="form-control" id="exampleInputArea" aria-describedby="AreaHelp">
-        <small id="AreaHelp" class="form-text text-muted">We'll never share your Area with anyone else.</small>
-        <span asp-validation-for="Area" class="text-danger" role="alert"></span>
-    </div>
-    <div class="form-group">
-        <label for="exampleInputOwner">Owner</label>
-        <input type="text" asp-for="Owner" class="form-control" id="exampleInputOwner" aria-describedby="OwnerHelp">
-        <small id="OwnerHelp" class="form-text text-muted">We'll never share your Owner with anyone else.</small>
-        <span asp-validation-for="Owner" class="text-danger"></span>
+@{
+    ViewData["Title"] = "Edit Farm";
+    bool isAdmin = User.IsInRole("Admin");
+    var farmId = ViewBag.FarmId;
+}
 
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Farms</a> / @(isAdmin ? "Edit Farm" : "Request Edit")</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="edit"></i></span>@(isAdmin ? "Edit Farm" : "Request a Farm Update")</h1>
+        <p class="page-sub">@(isAdmin ? "Changes are applied immediately." : "Your changes are sent to an administrator for approval before they are applied.")</p>
     </div>
-    <button type="submit" class="text-bg-dark">Submit</button>
-     <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="head-actions">
+        <a data-modal class="btn btn-light" asp-action="Details" asp-route-id="@farmId"><i data-ic="eye" class="ic sm"></i> View</a>
+        <a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a>
+    </div>
+</div>
+
+<form asp-controller="Farm" asp-action="SaveEdit" asp-route-id="@farmId" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        @if (!isAdmin)
+        {
+            <div class="form-hint" style="margin-bottom:18px"><i data-ic="info" class="ic sm"></i><span>This update is submitted as an approval request. The current farm data stays unchanged until an administrator approves it.</span></div>
+        }
+        <div class="form-grid">
+            <div class="fg">
+                <label asp-for="Name">Farm name <em>*</em></label>
+                <input asp-for="Name" class="inp" autocomplete="off">
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="Location">Location <em>*</em></label>
+                <input asp-for="Location" class="inp" autocomplete="off">
+                <span asp-validation-for="Location" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="Area">Area (feddan) <em>*</em></label>
+                <input asp-for="Area" class="inp" type="number" step="0.01" min="0.01">
+                <span asp-validation-for="Area" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="Owner">Owner <em>*</em></label>
+                <input asp-for="Owner" class="inp" autocomplete="off">
+                <span asp-validation-for="Owner" class="text-danger"></span>
+            </div>
+            @{ ViewData["ImageGroup"] = "Farm"; }
+            <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Farm"))" />
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> @(isAdmin ? "Save changes" : "Submit update request")</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
+    </div>
 </form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

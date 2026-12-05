@@ -12,16 +12,22 @@ namespace CropManagement.BLL.Service.Impelementation
             {
                 if (cropVM == null)
                     return (true, "Please enter farm data.");
-                Crop crop = new Crop(cropVM.CropType , cropVM.PlantingDate, cropVM.ExpectedHarvestDate, cropVM.GrowthStage) { FarmId = cropVM.FarmId };
+                if (!RecordImageCatalog.IsAllowed("Crop", cropVM.ImageName))
+                    return (true, "Choose a crop image from the available options.");
+                Crop crop = new Crop(cropVM.CropType, cropVM.PlantingDate, cropVM.ExpectedHarvestDate, cropVM.GrowthStage)
+                {
+                    FarmId = cropVM.FarmId,
+                    ImageName = cropVM.ImageName
+                };
                 var result = repo.Creat(crop);
-                return(result);
+                return (result);
             }
             catch (Exception ex)
             {
 
                 return (true, ex.Message);
             }
-            
+
         }
 
         public (bool?, string?) Delet(DeleteCropVM deleteCrop, int Id)
@@ -54,7 +60,8 @@ namespace CropManagement.BLL.Service.Impelementation
                     CropType = result.Item3.CropType,
                     ExpectedHarvestDate = result.Item3.ExpectedHarvestDate,
                     PlantingDate = result.Item3.PlantingDate,
-                    GrowthStage = result.Item3.GrowthStage
+                    GrowthStage = result.Item3.GrowthStage,
+                    ImageName = result.Item3.ImageName
                 };
 
                 return (false, null, cropVM);
@@ -62,7 +69,7 @@ namespace CropManagement.BLL.Service.Impelementation
             catch (Exception ex)
             {
 
-                return (true, ex.Message,null);
+                return (true, ex.Message, null);
             }
         }
 
@@ -72,8 +79,13 @@ namespace CropManagement.BLL.Service.Impelementation
             {
                 if (editCrop == null || Id <= 0)
                     return (true, "Invalid Crop data.");
+                if (!RecordImageCatalog.IsAllowed("Crop", editCrop.ImageName))
+                    return (true, "Choose a crop image from the available options.");
 
-                Crop updatedCrop = new Crop(editCrop.CropType, editCrop.PlantingDate, editCrop.ExpectedHarvestDate, editCrop.GrowthStage);
+                Crop updatedCrop = new Crop(editCrop.CropType, editCrop.PlantingDate, editCrop.ExpectedHarvestDate, editCrop.GrowthStage)
+                {
+                    ImageName = editCrop.ImageName
+                };
 
                 var result = repo.Edit(updatedCrop, Id);
                 return result;
@@ -98,10 +110,13 @@ namespace CropManagement.BLL.Service.Impelementation
                     CropsVM.Add(new GetAllCropVM
                     {
                         ID = item.ID,
+                        FarmId = item.FarmId,
+                        FarmName = item.Farm?.Name ?? string.Empty,
                         CropType = item.CropType,
                         ExpectedHarvestDate = item.ExpectedHarvestDate,
                         PlantingDate = item.PlantingDate,
-                        GrowthStage = item.GrowthStage
+                        GrowthStage = item.GrowthStage,
+                        ImageName = item.ImageName
                     });
                 }
 

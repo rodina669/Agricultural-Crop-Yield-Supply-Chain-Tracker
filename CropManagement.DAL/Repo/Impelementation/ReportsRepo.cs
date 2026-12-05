@@ -1,5 +1,4 @@
 using CropManagement.DAL.Database;
-using CropManagement.DAL.Entities;
 using CropManagement.DAL.Enums;
 using CropManagement.DAL.Repo.Abstraction;
 
@@ -10,45 +9,76 @@ namespace CropManagement.DAL.Repo.Impelementation
         private readonly CropManagementDbContext _context;
         public ReportsRepo(CropManagementDbContext context) { _context = context; }
 
-        public int GetDefaultYear()
-            => _context.HarvestRecords.Any()
-                ? _context.HarvestRecords.Max(h => h.HarvestDate.Year)
-                : DateTime.Now.Year;
+        public DateTime? GetLatestActivity()
+        {
+            var lastHarvest = _context.HarvestRecords
+                .Where(h => h.IsDelete != true)
+                .Max(h => (DateTime?)h.HarvestDate);
+            var lastDistribution = _context.Distributions
+                .Where(d => d.IsDelete != true)
+                .Max(d => (DateTime?)d.Date);
+
+            var values = new[] { lastHarvest, lastDistribution }
+                .Where(x => x.HasValue)
+                .Select(x => x!.Value)
+                .ToList();
+
+            return values.Count == 0 ? null : values.Max();
+        }
 
         public decimal GetArea(int? farmId)
             => farmId != null
                 ? _context.Farms.Where(f => f.ID == farmId).Select(f => f.Area).FirstOrDefault()
-                : _context.Farms.Sum(f => f.Area);
-
-        public List<(CropType CropType, string Unit, decimal Total)> GetCropTotals(int year, int? farmId)
-            => _context.HarvestRecords
-                .Where(h => h.HarvestDate.Year == year && (farmId == null || h.Crop.FarmId == farmId))
-                .GroupBy(h => new { h.Crop.CropType, h.Unit })
-                .Select(g => new { g.Key.CropType, g.Key.Unit, Total = g.Sum(h => h.Quantity) })
-                .ToList()
-                .Select(x => (x.CropType, x.Unit, x.Total))
-                .ToList();
-
-        public List<(string Name, DistributorType Type, string Unit, decimal Qty)> GetDistribution(int year, int? farmId)
-            => _context.Distributions
-                .Where(d => d.HarvestRecord.HarvestDate.Year == year && (farmId == null || d.HarvestRecord.Crop.FarmId == farmId))
-                .GroupBy(d => new { d.Distributor.Name, d.Distributor.Type, d.HarvestRecord.Unit })
-                .Select(g => new { g.Key.Name, g.Key.Type, g.Key.Unit, Qty = g.Sum(d => d.Quantity) })
-                .ToList()
-                .Select(x => (x.Name, x.Type, x.Unit, x.Qty))
-                .ToList();
-
-        public List<(string FarmName, CropType CropType, GrowthStage Stage, DateTime PlantingDate, DateTime ExpectedHarvestDate)> GetCropsInProgress(int? farmId)
-            => _context.Crops
-                .Where(c => c.GrowthStage != GrowthStage.Harvested && (farmId == null || c.FarmId == farmId))
-                .OrderBy(c => c.ExpectedHarvestDate)
-                .Select(c => new { FarmName = c.Farm.Name, c.CropType, c.GrowthStage, c.PlantingDate, c.ExpectedHarvestDate })
-                .ToList()
-                .Select(c => (c.FarmName, c.CropType, c.GrowthStage, c.PlantingDate, c.ExpectedHarvestDate))
-                .ToList();
+                : _context.Farms.Where(f => f.IsDelete != true).Sum(f => f.Area);
 
         public List<(int Id, string Name)> GetFarmOptions()
-            => _context.Farms.OrderBy(f => f.Name).Select(f => new { f.ID, f.Name }).ToList()
-                .Select(f => (f.ID, f.Name)).ToList();
+            => _context.Farms
+                .Where(f => f.IsDelete != true)
+                .OrderBy(f => f.Name)
+                .Select(f => new { f.ID, f.Name })
+                .ToList()
+                .Select(f => (f.ID, f.Name))
+                .ToList();
+
+        public List<(DateTime Date, decimal Quantity, string Unit, CropType CropType)> GetHarvestRows(
+            DateTime from, DateTime to, int? farmId, CropType? cropType)
+            => _context.HarvestRecords
+                .Where(h => h.IsDelete != true && h.HarvestDate >= from && h.HarvestDate < to
+                    && (farmId == null || h.Crop.FarmId == farmId)
+                    && (cropType == null || h.Crop.CropType == cropType))
+                .Select(h => new { h.HarvestDate, h.Quantity, h.Unit, h.Crop.CropType })
+                .ToList()
+                .Select(h => (h.HarvestDate, h.Quantity, h.Unit, h.CropType))
+                .ToList();
+
+        public List<(DateTime Date, decimal Quantity, DistributorType Type)> GetDistributionRows(
+            DateTime from, DateTime to, int? farmId, CropType? cropType)
+            => _context.Distributions
+                .Where(d => d.IsDelete != true && d.Date >= from && d.Date < to
+                    && (farmId == null || d.HarvestRecord.Crop.FarmId == farmId)
+                    && (cropType == null || d.HarvestRecord.Crop.CropType == cropType))
+                .Select(d => new { d.Date, d.Quantity, d.Distributor.Type })
+                .ToList()
+                .Select(d => (d.Date, d.Quantity, d.Type))
+                .ToList();
+
+        public List<(string Farm, decimal Area, int Crops, decimal Quantity)> GetFarmPerformance(
+            DateTime from, DateTime to, CropType? cropType)
+            => _context.Farms
+                .Where(f => f.IsDelete != true)
+                .Select(f => new
+                {
+                    f.Name,
+                    f.Area,
+                    Crops = f.Crops!.Count(c => c.IsDelete != true && (cropType == null || c.CropType == cropType)),
+                    Quantity = f.Crops!
+                        .Where(c => c.IsDelete != true && (cropType == null || c.CropType == cropType))
+                        .SelectMany(c => c.HarvestRecords!)
+                        .Where(h => h.IsDelete != true && h.HarvestDate >= from && h.HarvestDate < to)
+                        .Sum(h => (decimal?)h.Quantity) ?? 0m
+                })
+                .ToList()
+                .Select(f => (f.Name, f.Area, f.Crops, f.Quantity))
+                .ToList();
     }
 }

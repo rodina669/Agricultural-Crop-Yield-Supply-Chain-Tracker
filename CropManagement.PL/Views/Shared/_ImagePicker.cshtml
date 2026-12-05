@@ -1,0 +1,28 @@
+@model string?
+@{
+    var pickerId = "pick" + Guid.NewGuid().ToString("N");
+    var group = ViewData["ImageGroup"] as string ?? "Crop";
+    var options = RecordImageCatalog.GetOptions(group);
+    var current = options.FirstOrDefault(option => string.Equals(option.FileName, Model, StringComparison.OrdinalIgnoreCase))
+        ?? (RecordImageCatalog.IsAllowed(group, Model)
+            ? new RecordImageOption(Model!, "Previously selected photo")
+            : options[0]);
+}
+<div class="fg full">
+    <label>Choose a saved photo</label>
+    <div class="imgpick" data-pick-group="@pickerId">
+        @foreach (var option in options)
+        {
+            var isSelected = option.FileName == current.FileName;
+            <button type="button" class="imgopt@(isSelected ? " sel" : "")"
+                    data-pick-src="@Url.Content("~/images/demo/" + option.FileName)"
+                    data-pick-name="@option.Label"
+                    data-pick-file="@option.FileName"
+                    aria-pressed="@(isSelected ? "true" : "false")"
+                    aria-label="Use @option.Label image">
+                <img src="~/images/demo/@option.FileName" alt="@option.Label">
+            </button>
+        }
+    </div>
+    <input type="hidden" name="ImageName" value="@current.FileName" data-pick-value="@pickerId">
+</div>

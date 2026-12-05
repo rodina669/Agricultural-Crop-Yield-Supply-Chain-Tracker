@@ -1,59 +1,108 @@
-@using CropManagement.BLL.ModelVM.ApprovalRequest
-@using CropManagement.DAL.Enums
+@using System.Text.Json
 @model ApprovalRequestVM
-@{ ViewData["Title"] = "Review Request"; }
+@{
+    ViewData["Title"] = "Review Request";
+
+    Dictionary<string, string> ParseValues(string? json)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(json)) return result;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            foreach (var property in doc.RootElement.EnumerateObject())
+                result[property.Name] = property.Value.ValueKind == JsonValueKind.Null ? "—" : property.Value.ToString();
+        }
+        catch { }
+        return result;
+    }
+    var oldValues = ParseValues(Model.OldValuesJson);
+    var newValues = ParseValues(Model.NewValuesJson);
+    var display = newValues.Count > 0 ? newValues : oldValues;
+}
 
 <div class="page-head">
     <div>
-        <div class="crumbs"><a asp-action="Index">Approvals</a> / Request #@Model.Id</div>
-        <h1 class="page-title">Review Request #@Model.Id</h1>
+        <div class="crumbs"><a asp-action="Index">Farm Approvals</a> / Request #@Model.Id</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="check"></i></span>Farm Request #@Model.Id</h1>
+        <p class="page-sub">@Model.ActionType request submitted by @(Model.MakerUserName ?? "an employee")</p>
     </div>
+    <div class="head-actions"><a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a></div>
 </div>
 
 <div class="card">
     <div class="card-body">
-        <p><strong>Entity:</strong> @Model.EntityName (ID: @(Model.EntityId?.ToString() ?? "new"))</p>
-        <p><strong>Action:</strong> <span class="ac-badge pending">@Model.ActionType</span></p>
-        <p><strong>Requested by:</strong> @Model.MakerUserName</p>
-        <p><strong>Date:</strong> @Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</p>
-        <p><strong>Status:</strong> @Model.Status</p>
-        @if (!string.IsNullOrEmpty(Model.RejectionReason))
-        {
-            <p><strong>Rejection reason:</strong> @Model.RejectionReason</p>
-        }
+        <div class="det-title">
+            <div><h4>@(display.TryGetValue("Name", out var n) ? n : "Farm request")</h4><small>Entity: @Model.EntityName &middot; ID: @(Model.EntityId?.ToString() ?? "new")</small></div>
+            <span class="badge @(Model.Status == ApprovalStatus.Pending ? "b-amber" : Model.Status == ApprovalStatus.Approved ? "b-green" : "b-red")">@Model.Status</span>
+        </div>
+        <div class="det-list">
+            <div class="det-item"><small>Action</small><div>@Model.ActionType</div></div>
+            <div class="det-item"><small>Requested by</small><div>@Model.MakerUserName</div></div>
+            <div class="det-item"><small>Requested on</small><div>@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div></div>
+            <div class="det-item"><small>Reviewed on</small><div>@(Model.ReviewedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm") ?? "Not reviewed")</div></div>
+            @if (!string.IsNullOrWhiteSpace(Model.RejectionReason))
+            {
+                <div class="det-item full"><small>Rejection reason</small><div>@Model.RejectionReason</div></div>
+            }
+        </div>
 
-        <div class="row mt-3 g-3">
-            @if (!string.IsNullOrEmpty(Model.OldValuesJson))
-            {
-                <div class="col-md-6">
-                    <h6>Current data</h6>
-                    <pre class="p-3 border rounded-3 bg-light" dir="ltr">@Model.OldValuesJson</pre>
-                </div>
-            }
-            @if (!string.IsNullOrEmpty(Model.NewValuesJson))
-            {
-                <div class="col-md-6">
-                    <h6>Requested data</h6>
-                    <pre class="p-3 border rounded-3 bg-light" dir="ltr">@Model.NewValuesJson</pre>
-                </div>
-            }
+        <div class="grid g-1-1" style="margin-top:18px">
+            <section>
+                <div class="card-head" style="padding:0 0 10px"><h3><i data-ic="clock"></i> Current data</h3></div>
+                @if (oldValues.Count == 0)
+                {
+                    <p class="muted">No previous values (new record).</p>
+                }
+                else
+                {
+                    <div class="det-list">
+                        @foreach (var pair in oldValues)
+                        {
+                            <div class="det-item"><small>@pair.Key</small><div>@pair.Value</div></div>
+                        }
+                    </div>
+                }
+            </section>
+            <section>
+                <div class="card-head" style="padding:0 0 10px"><h3><i data-ic="edit"></i> Requested data</h3></div>
+                @if (newValues.Count == 0)
+                {
+                    <p class="muted">No new values (delete request).</p>
+                }
+                else
+                {
+                    <div class="det-list">
+                        @foreach (var pair in newValues)
+                        {
+                            <div class="det-item"><small>@pair.Key</small><div>@pair.Value</div></div>
+                        }
+                    </div>
+                }
+            </section>
         </div>
     </div>
 </div>
 
 @if (Model.Status == ApprovalStatus.Pending)
 {
-    <div class="d-flex flex-wrap gap-3 mt-3">
-        <form asp-action="Approve" method="post">
-            <input type="hidden" name="id" value="@Model.Id" />
-            <button type="submit" class="btn btn-primary">Approve &amp; apply</button>
-        </form>
-
-        <form asp-action="Reject" method="post" class="d-flex gap-2">
-            <input type="hidden" name="RequestId" value="@Model.Id" />
-            <input type="text" name="RejectionReason" class="form-control" placeholder="Rejection reason..." required />
-            <button type="submit" class="btn btn-danger">Reject</button>
-        </form>
+    <div class="card" style="margin-top:18px">
+        <div class="card-body">
+            @if (Model.CanApprove)
+            {
+                <form asp-action="Approve" asp-route-id="@Model.Id" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Approve &amp; apply</button>
+                </form>
+            }
+            else
+            {
+                <div class="form-hint" style="margin-bottom:14px"><i data-ic="alert" class="ic sm"></i><span>This farm no longer exists. Approval is unavailable; reject this request to close it.</span></div>
+            }
+            <form asp-action="Reject" method="post" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px">
+                <input type="hidden" name="RequestId" value="@Model.Id" />
+                <input type="text" name="RejectionReason" class="inp" style="flex:1 1 260px" placeholder="Reason for rejection (optional)">
+                <button type="submit" class="btn btn-danger"><i data-ic="x" class="ic sm"></i> Reject request</button>
+            </form>
+        </div>
     </div>
 }
-<a asp-action="Index" class="btn btn-outline-secondary mt-3">Back to list</a>

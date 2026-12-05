@@ -1,43 +1,50 @@
-@model CropManagement.BLL.ModelVM.DistributorVM
-
+@model DistributorVM
 @{
     ViewData["Title"] = "Edit Distributor";
 }
 
-<h1>Edit Distributor</h1>
-
-<div class="row">
-    <div class="col-md-5">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Type" class="form-label"></label>
-                <select asp-for="Type" asp-items="Html.GetEnumSelectList<CropManagement.DAL.Enums.DistributorType>()" class="form-select"></select>
-                <span asp-validation-for="Type" class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="Contact" class="form-label"></label>
-                <input asp-for="Contact" class="form-control" />
-                <span asp-validation-for="Contact" class="text-danger"></span>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Save</button>
-            <a asp-action="Index" class="btn btn-secondary">Back</a>
-        </form>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Distributors</a> / Edit</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="edit"></i></span>Edit Distributor</h1>
+        <p class="page-sub">Update the distributor name, type or contact.</p>
+    </div>
+    <div class="head-actions">
+        <a data-modal class="btn btn-light" asp-action="Details" asp-route-id="@Model.Id"><i data-ic="eye" class="ic sm"></i> View</a>
+        <a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a>
     </div>
 </div>
 
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="form-grid">
+            <div class="fg">
+                <label asp-for="Name">Distributor name <em>*</em></label>
+                <input asp-for="Name" class="inp" autocomplete="off">
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="fg">
+                <label asp-for="Type">Type <em>*</em></label>
+                <select asp-for="Type" asp-items="Html.GetEnumSelectList<DistributorType>()" class="inp"></select>
+                <span asp-validation-for="Type" class="text-danger"></span>
+            </div>
+            <div class="fg full">
+                <label asp-for="Contact">Contact <em>*</em></label>
+                <input asp-for="Contact" class="inp" autocomplete="off">
+                <span asp-validation-for="Contact" class="text-danger"></span>
+            </div>
+            @{ ViewData["ImageGroup"] = "Distributor"; }
+            <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Distributor"))" />
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Save changes</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
+    </div>
+</form>
+
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

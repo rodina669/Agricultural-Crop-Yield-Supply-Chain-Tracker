@@ -20,5 +20,6 @@ namespace CropManagement.BLL.ModelVM.ApprovalRequest
         public string? CheckerUserName { get; set; }
         public DateTime? ReviewedAt { get; set; }
         public string? RejectionReason { get; set; }
+        public bool CanApprove { get; set; } = true;
     }
 }

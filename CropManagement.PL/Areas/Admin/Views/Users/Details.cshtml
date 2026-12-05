@@ -1,9 +1,30 @@
 @model CropManagement.BLL.ModelVM.EditUserVM
 @{ ViewData["Title"] = "User Details"; }
-<h1>@Model.FullName</h1>
-<dl class="row">
-    <dt class="col-sm-2">Email</dt><dd class="col-sm-10">@Model.Email</dd>
-    <dt class="col-sm-2">Role</dt><dd class="col-sm-10">@Model.Role</dd>
-</dl>
-<a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">Edit</a>
-<a asp-action="Index" class="btn btn-secondary">Back</a>
+
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-area="Admin" asp-controller="Users" asp-action="Index">Users</a> / @Model.FullName</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="user"></i></span>@Model.FullName</h1>
+        <p class="page-sub">@Model.Role account</p>
+    </div>
+    <div class="head-actions">
+        <a asp-action="Index" class="btn btn-light"><i data-ic="chevLeft" class="ic sm"></i> Back</a>
+        <a data-modal asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary"><i data-ic="edit" class="ic sm"></i> Edit</a>
+        <a data-modal asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-light"><i data-ic="key" class="ic sm"></i> Reset password</a>
+    </div>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        <div class="det-title">
+            <div><h4>@Model.FullName</h4><small>@Model.Email</small></div>
+            <span class="badge @(Model.Role == "Admin" ? "b-amber" : "b-blue")">@Model.Role</span>
+        </div>
+        <div class="det-list">
+            <div class="det-item"><small>Full name</small><div>@Model.FullName</div></div>
+            <div class="det-item"><small>Email</small><div>@Model.Email</div></div>
+            <div class="det-item"><small>Role</small><div>@Model.Role</div></div>
+            <div class="det-item"><small>Account ID</small><div>@Model.Id</div></div>
+        </div>
+    </div>
+</div>

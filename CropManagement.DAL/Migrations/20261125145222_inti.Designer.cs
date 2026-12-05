@@ -13,7 +13,7 @@ namespace CropManagement.DAL.Migrations
 {
     [DbContext(typeof(CropManagementDbContext))]
     [Migration("20261125145222_inti")]
-    partial class inti
+    partial class InitialSchema
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -1,9 +1,10 @@
 using CropManagement.BLL.ModelVM.Reports;
+using CropManagement.DAL.Enums;
 
 namespace CropManagement.BLL.Service.Abstraction
 {
     public interface IReportsService
     {
-        FarmReportVM GetReport(int? farmId, int? year);
+        ReportsVM GetReport(DateTime? from, DateTime? to, int? farmId, CropType? cropType, string? range);
     }
 }

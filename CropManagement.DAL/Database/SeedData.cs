@@ -1,11 +1,14 @@
 using CropManagement.DAL.Entities;
 using CropManagement.DAL.Enums;
+using Microsoft.EntityFrameworkCore;
 namespace CropManagement.DAL.Database
 {
     public class SeedData
     {
         public static void Initialize(CropManagementDbContext context)
         {
+            BackfillAuditColumns(context);
+
             if (context.Farms.Any())
             {
                 return;
@@ -339,6 +342,23 @@ namespace CropManagement.DAL.Database
             context.Distributions.AddRange(distributions);
 
             context.SaveChanges();
+        }
+
+        // Fills audit columns for rows created before auditing existed.
+        private static void BackfillAuditColumns(CropManagementDbContext context)
+        {
+            var statements = new[]
+            {
+                "UPDATE Farms SET CreateOn = COALESCE(CreateOn, SYSUTCDATETIME()), CreateUser = COALESCE(CreateUser, 'Seed'), IsDelete = COALESCE(IsDelete, 0) WHERE CreateOn IS NULL OR CreateUser IS NULL OR IsDelete IS NULL",
+                "UPDATE Crops SET CreateOn = COALESCE(CreateOn, PlantingDate), CreateUser = COALESCE(CreateUser, 'Seed'), IsDelete = COALESCE(IsDelete, 0) WHERE CreateOn IS NULL OR CreateUser IS NULL OR IsDelete IS NULL",
+                "UPDATE CareOperations SET CreateOn = COALESCE(CreateOn, [Date]), CreateUser = COALESCE(CreateUser, 'Seed'), IsDelete = COALESCE(IsDelete, 0) WHERE CreateOn IS NULL OR CreateUser IS NULL OR IsDelete IS NULL",
+                "UPDATE HarvestRecords SET CreateOn = COALESCE(CreateOn, HarvestDate), CreateUser = COALESCE(CreateUser, 'Seed'), IsDelete = COALESCE(IsDelete, 0) WHERE CreateOn IS NULL OR CreateUser IS NULL OR IsDelete IS NULL",
+                "UPDATE Distributors SET CreateOn = COALESCE(CreateOn, SYSUTCDATETIME()), CreateUser = COALESCE(CreateUser, 'Seed'), IsDelete = COALESCE(IsDelete, 0) WHERE CreateOn IS NULL OR CreateUser IS NULL OR IsDelete IS NULL",
+                "UPDATE Distributions SET CreateOn = COALESCE(CreateOn, [Date]), CreateUser = COALESCE(CreateUser, 'Seed'), IsDelete = COALESCE(IsDelete, 0) WHERE CreateOn IS NULL OR CreateUser IS NULL OR IsDelete IS NULL"
+            };
+
+            foreach (var sql in statements)
+                context.Database.ExecuteSqlRaw(sql);
         }
     }
 }

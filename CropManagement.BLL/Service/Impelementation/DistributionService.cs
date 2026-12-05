@@ -37,7 +37,8 @@ namespace CropManagement.BLL.Service.Impelementation
                 HarvestRecordId = d.HarvestRecordId,
                 DistributorId = d.DistributorId,
                 Quantity = d.Quantity,
-                Date = d.Date
+                Date = d.Date,
+                ImageName = d.ImageName
             };
         }
 
@@ -69,6 +70,9 @@ namespace CropManagement.BLL.Service.Impelementation
 
         public async Task<(bool Success, string? Error)> CreateAsync(DistributionVM vm)
         {
+            if (!RecordImageCatalog.IsAllowed("Distribution", vm.ImageName))
+                return (false, "Choose a distribution image from the available options.");
+
             var error = await ValidateAsync(vm, excludeId: null);
             if (error != null) return (false, error);
 
@@ -77,13 +81,17 @@ namespace CropManagement.BLL.Service.Impelementation
                 HarvestRecordId = vm.HarvestRecordId,
                 DistributorId = vm.DistributorId,
                 Quantity = vm.Quantity,
-                Date = vm.Date
+                Date = vm.Date,
+                ImageName = vm.ImageName
             });
             return (true, null);
         }
 
         public async Task<(bool Success, string? Error)> UpdateAsync(DistributionVM vm)
         {
+            if (!RecordImageCatalog.IsAllowed("Distribution", vm.ImageName))
+                return (false, "Choose a distribution image from the available options.");
+
             var existing = await _repo.GetByIdAsync(vm.Id);
             if (existing == null) return (false, "Distribution not found.");
 
@@ -94,6 +102,7 @@ namespace CropManagement.BLL.Service.Impelementation
             existing.DistributorId = vm.DistributorId;
             existing.Quantity = vm.Quantity;
             existing.Date = vm.Date;
+            existing.ImageName = vm.ImageName;
             await _repo.SaveChangesAsync();
             return (true, null);
         }
@@ -113,13 +122,19 @@ namespace CropManagement.BLL.Service.Impelementation
             return new DistributionListVM
             {
                 Id = d.ID,
+                HarvestRecordId = d.HarvestRecordId,
+                DistributorId = d.DistributorId,
                 CropName = d.HarvestRecord.Crop?.CropType.ToString() ?? "-",
+                FarmName = d.HarvestRecord.Crop?.Farm?.Name ?? "-",
                 DistributorName = d.Distributor?.Name ?? "-",
+                DistributorType = d.Distributor?.Type.ToString() ?? "-",
+                DistributorContact = d.Distributor?.Contact ?? "-",
                 Quantity = d.Quantity,
                 Unit = d.HarvestRecord.Unit,
                 Date = d.Date,
                 HarvestTotal = total,
-                HarvestRemaining = total - distributed
+                HarvestRemaining = total - distributed,
+                ImageName = d.ImageName
             };
         }
 

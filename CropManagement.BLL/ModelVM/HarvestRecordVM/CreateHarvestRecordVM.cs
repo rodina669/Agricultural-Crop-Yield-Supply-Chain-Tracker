@@ -14,9 +14,11 @@ namespace CropManagement.BLL.ModelVM.HarvestRecordVM
         [Required(ErrorMessage = "Unit is required")]
         [MaxLength(20, ErrorMessage = "Unit can't exceed 20 characters")]
         [MinLength(1, ErrorMessage = "Unit must be at least 1 characters")]
-        public string Unit { get; set; }
+        public string Unit { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Crop is required")]
         public int CropId { get; set; }
+
+        public string ImageName { get; set; } = "wheat.jpg";
     }
 }

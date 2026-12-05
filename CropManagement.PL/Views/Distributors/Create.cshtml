@@ -1,44 +1,48 @@
-@model CropManagement.BLL.ModelVM.DistributorVM
-
+@model DistributorVM
 @{
-    ViewData["Title"] = "Create Distributor";
+    ViewData["Title"] = "Add Distributor";
 }
 
-<h1>Create Distributor</h1>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Distributors</a> / Add Distributor</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="handshake"></i></span>Add Distributor</h1>
+        <p class="page-sub">Register a market, store or company that receives harvests.</p>
+    </div>
+    <div class="head-actions"><a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a></div>
+</div>
 
-<div class="row">
-    <div class="col-md-5">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-            <div class="mb-3">
-                <label asp-for="Name" class="form-label"></label>
-                <input asp-for="Name" class="form-control" />
+<form asp-action="Create" method="post" class="card form-card">
+    <div class="card-body">
+        <div asp-validation-summary="All" class="validation-summary-errors"></div>
+        <div class="form-grid">
+            <div class="fg">
+                <label asp-for="Name">Distributor name <em>*</em></label>
+                <input asp-for="Name" class="inp" placeholder="e.g. Tanta Market" autocomplete="off">
                 <span asp-validation-for="Name" class="text-danger"></span>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="Type" class="form-label"></label>
-                <select asp-for="Type" asp-items="Html.GetEnumSelectList<CropManagement.DAL.Enums.DistributorType>()" class="form-select">
-                    <option value="">-- Select Type --</option>
+            <div class="fg">
+                <label asp-for="Type">Type <em>*</em></label>
+                <select asp-for="Type" asp-items="Html.GetEnumSelectList<DistributorType>()" class="inp">
+                    <option value="">Select type</option>
                 </select>
                 <span asp-validation-for="Type" class="text-danger"></span>
             </div>
-
-            <div class="mb-3">
-                <label asp-for="Contact" class="form-label"></label>
-                <input asp-for="Contact" class="form-control" />
+            <div class="fg full">
+                <label asp-for="Contact">Contact <em>*</em></label>
+                <input asp-for="Contact" class="inp" placeholder="Phone number or contact person" autocomplete="off">
                 <span asp-validation-for="Contact" class="text-danger"></span>
             </div>
-
-            <button type="submit" class="btn btn-success">Create</button>
-            <a asp-action="Index" class="btn btn-secondary">Back</a>
-        </form>
+            @{ ViewData["ImageGroup"] = "Distributor"; }
+            <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Distributor"))" />
+        </div>
+        <div class="form-foot">
+            <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Create distributor</button>
+            <a class="btn btn-light" asp-action="Index">Cancel</a>
+        </div>
     </div>
-</div>
+</form>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

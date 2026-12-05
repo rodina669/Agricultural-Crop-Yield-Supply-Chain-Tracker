@@ -1,31 +1,64 @@
-
 @model DatailsFarmVM
-
 @{
     ViewData["Title"] = "Farm Details";
+    var farmId = ViewContext.RouteData.Values["id"];
+    bool isAdmin = User.IsInRole("Admin");
 }
 
-<div class="border rounded-3 overflow-auto">
-    <table class="table table-striped mb-0">
-        <thead>
-            <tr>
-                <th scope="col">Name</th>
-                <th scope="col">Location</th>
-                <th scope="col">Area</th>
-                <th scope="col">Owner</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr>
-                <th scope="row">@Model.Name</th>
-                <td>@Model.Location</td>
-                <td>@Model.Area</td>
-                <td>@Model.Owner</td>
-            </tr>
-        </tbody>
-    </table>
+<div class="page-head">
+    <div>
+        <div class="crumbs"><a asp-action="Index">Farms</a> / @Model.Name</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="farm"></i></span>@Model.Name</h1>
+        <p class="page-sub">Farm record #@farmId</p>
+    </div>
+    <div class="head-actions">
+        <a class="btn btn-light" asp-action="Index"><i data-ic="chevLeft" class="ic sm"></i> Back</a>
+        <a data-modal class="btn btn-primary" asp-action="Edit" asp-route-id="@farmId"><i data-ic="edit" class="ic sm"></i> @(isAdmin ? "Edit" : "Request edit")</a>
+        <a data-modal class="btn btn-danger" asp-action="Delete" asp-route-id="@farmId"><i data-ic="trash" class="ic sm"></i> @(isAdmin ? "Delete" : "Request delete")</a>
+    </div>
 </div>
 
-<div class="mt-3">
-    <a asp-controller="Farm" asp-action="Index" class="btn btn-secondary">Back to List</a>
+<div class="card">
+    <div class="card-body">
+        <div class="det-imgs">
+            <img src="~/images/demo/@Model.ImageName" alt="Selected farm image">
+            <img src="~/images/sprayer.jpg" alt="Crop care equipment">
+        </div>
+        <div class="det-title">
+            <div>
+                <h4>@Model.Name</h4>
+                <small>@Model.Location &middot; owned by @Model.Owner</small>
+            </div>
+            <span class="badge b-green">Active</span>
+        </div>
+        <div class="det-list">
+            <div class="det-item"><small>Area</small><div>@Model.Area.ToString("N2") feddan</div></div>
+            <div class="det-item"><small>Location</small><div>@Model.Location</div></div>
+            <div class="det-item"><small>Owner</small><div>@Model.Owner</div></div>
+            <div class="det-item"><small>Farm ID</small><div>#@farmId</div></div>
+        </div>
+
+        @{ var crops = ViewBag.Crops as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>(); }
+        <div class="rel">
+            <h5><i data-ic="crop" class="ic sm"></i> Crops on this farm (@crops.Count())</h5>
+            <div class="rel-list">
+                @if (!crops.Any())
+                {
+                    <div class="rel-item">
+                        <span><b>No crops yet</b><br><small>Add a crop to this farm to start the chain.</small></span>
+                    </div>
+                }
+                else
+                {
+                    @foreach (var crop in crops)
+                    {
+                        <a class="rel-item" data-modal asp-controller="Crop" asp-action="Details" asp-route-id="@crop.ID">
+                            <span><b>@crop.CropType &middot; @Model.Name</b><br><small>@crop.CropType &middot; @crop.GrowthStage</small></span>
+                            <i data-ic="chevRight" class="ic sm"></i>
+                        </a>
+                    }
+                }
+            </div>
+        </div>
+    </div>
 </div>

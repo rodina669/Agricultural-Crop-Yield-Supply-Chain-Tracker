@@ -19,12 +19,15 @@ namespace CropManagement.DAL.Entities
         [Required(ErrorMessage = "Unit is required")]
         [MaxLength(20, ErrorMessage = "Unit can't exceed 20 characters")]
         [MinLength(1, ErrorMessage = "Unit must be at least 1 characters")]
-        public string Unit { get; set; }
+        public string Unit { get; set; } = string.Empty;
+
+        [MaxLength(40)]
+        public string ImageName { get; set; } = "wheat.jpg";
 
         [ForeignKey("Crop")]
         public int CropId { get; set; }
 
-        public Crop Crop { get; set; }
+        public Crop Crop { get; set; } = null!;
 
         public List<Distribution>? Distributions { get; set; }
     }

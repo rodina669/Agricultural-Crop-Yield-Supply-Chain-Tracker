@@ -39,15 +39,22 @@ namespace CropManagement.BLL.Service.Impelementation
             vm.FarmLocation = harvest.Crop.Farm.Location;
             vm.FarmOwner = harvest.Crop.Farm.Owner;
             vm.FarmArea = harvest.Crop.Farm.Area;
+            vm.FarmImageName = harvest.Crop.Farm.ImageName;
 
             vm.CropName = harvest.Crop.CropType.ToString();
+            vm.CropImageName = harvest.Crop.ImageName;
             vm.PlantingDate = harvest.Crop.PlantingDate;
             vm.ExpectedHarvestDate = harvest.Crop.ExpectedHarvestDate;
             vm.GrowthStage = harvest.Crop.GrowthStage.ToString();
+            vm.CareOperationCount = harvest.Crop.CareOperations?.Count ?? 0;
 
             vm.HarvestDate = harvest.HarvestDate;
             vm.HarvestQuantity = harvest.Quantity;
+            vm.HarvestImageName = harvest.ImageName;
             vm.Unit = harvest.Unit;
+            vm.DistributionImageName = distributions.OrderBy(d => d.Date)
+                .Select(d => d.ImageName)
+                .FirstOrDefault() ?? "truck.jpg";
 
             vm.Distributors = distributions
                 .OrderBy(d => d.Date)
@@ -56,6 +63,7 @@ namespace CropManagement.BLL.Service.Impelementation
                     DistributorName = d.Distributor?.Name ?? "-",
                     DistributorType = d.Distributor?.Type.ToString() ?? "-",
                     Contact = d.Distributor?.Contact ?? "-",
+                    ImageName = d.Distributor?.ImageName ?? "market.jpg",
                     Quantity = d.Quantity,
                     Date = d.Date
                 }).ToList();

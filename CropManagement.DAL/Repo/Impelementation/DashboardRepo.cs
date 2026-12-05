@@ -34,16 +34,60 @@ namespace CropManagement.DAL.Repo.Impelementation
               .Select(g => (g.Key, g.Sum(x => x.Quantity)))
               .ToList();
 
+        private DateTime LatestActivityMonth()
+        {
+            var lastHarvest = db.HarvestRecords
+                .Where(h => h.IsDelete != true)
+                .Max(h => (DateTime?)h.HarvestDate);
+            var lastDistribution = db.Distributions
+                .Where(d => d.IsDelete != true)
+                .Max(d => (DateTime?)d.Date);
+
+            var latest = new[] { lastHarvest, lastDistribution }
+                .Where(x => x.HasValue)
+                .Select(x => x!.Value)
+                .DefaultIfEmpty(DateTime.Now)
+                .Max();
+
+            return new DateTime(latest.Year, latest.Month, 1);
+        }
+
+        private List<(string Label, decimal Value)> MonthSeries(IEnumerable<(DateTime Date, decimal Value)> rows)
+        {
+            var end = LatestActivityMonth();
+            var start = end.AddMonths(-7);
+            var grouped = rows
+                .Where(r => r.Date >= start && r.Date < end.AddMonths(1))
+                .GroupBy(r => new { r.Date.Year, r.Date.Month })
+                .ToDictionary(g => new DateTime(g.Key.Year, g.Key.Month, 1), g => g.Sum(x => x.Value));
+
+            var series = new List<(string Label, decimal Value)>();
+            for (int i = 0; i < 8; i++)
+            {
+                var month = start.AddMonths(i);
+                series.Add((month.ToString("MMM yyyy"), grouped.TryGetValue(month, out var v) ? v : 0m));
+            }
+            return series;
+        }
+
         public List<(string Label, decimal Value)> HarvestByMonth()
         {
-            var from = DateTime.Now.AddMonths(-12);
-            return db.HarvestRecords
-                    .Where(h => h.IsDelete != true && h.HarvestDate >= from)
-                    .AsEnumerable()
-                    .GroupBy(h => new { h.HarvestDate.Year, h.HarvestDate.Month })
-                    .OrderBy(g => g.Key.Year).ThenBy(g => g.Key.Month)
-                    .Select(g => (new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMM yyyy"), g.Sum(x => x.Quantity)))
-                    .ToList();
+            var rows = db.HarvestRecords
+                .Where(h => h.IsDelete != true)
+                .Select(h => new { h.HarvestDate, h.Quantity })
+                .AsEnumerable()
+                .Select(h => (h.HarvestDate, h.Quantity));
+            return MonthSeries(rows);
+        }
+
+        public List<(string Label, decimal Value)> DistributionByMonth()
+        {
+            var rows = db.Distributions
+                .Where(d => d.IsDelete != true)
+                .Select(d => new { d.Date, d.Quantity })
+                .AsEnumerable()
+                .Select(d => (d.Date, d.Quantity));
+            return MonthSeries(rows);
         }
 
         public List<(string Label, decimal Value)> DistributionByDistributor() =>

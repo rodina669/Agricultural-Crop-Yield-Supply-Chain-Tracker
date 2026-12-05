@@ -1,17 +1,60 @@
-@using CropManagement.BLL.ModelVM.ApprovalRequest
-@using CropManagement.DAL.Enums
+@using System.Text.Json
 @model List<ApprovalRequestVM>
-@{ ViewData["Title"] = "Pending Approvals"; }
+@{
+    ViewData["Title"] = "Farm Approvals";
+    var reviewedRequests = ViewBag.ReviewedRequests as List<ApprovalRequestVM> ?? new();
+
+    string ActionLabel(ApprovalActionType type) => type switch
+    {
+        ApprovalActionType.Create => "Create farm",
+        ApprovalActionType.Update => "Update farm",
+        _ => "Delete farm"
+    };
+    string ActionBadge(ApprovalActionType type) => type switch
+    {
+        ApprovalActionType.Create => "b-green",
+        ApprovalActionType.Update => "b-amber",
+        _ => "b-red"
+    };
+    Dictionary<string, string> ParseValues(string? json)
+    {
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(json)) return result;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            foreach (var property in doc.RootElement.EnumerateObject())
+            {
+                var value = property.Value.ValueKind == JsonValueKind.Null ? "—" : property.Value.ToString();
+                result[property.Name] = value;
+            }
+        }
+        catch { }
+        return result;
+    }
+    string Field(Dictionary<string, string> values, string key) =>
+        values.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value) ? value : "—";
+    string FarmName(ApprovalRequestVM request)
+    {
+        var values = ParseValues(request.NewValuesJson);
+        if (values.Count == 0) values = ParseValues(request.OldValuesJson);
+        return Field(values, "Name");
+    }
+}
 
 <div class="page-head">
     <div>
-        <div class="crumbs"><a asp-controller="Home" asp-action="Index">Dashboard</a> / Approvals</div>
-        <h1 class="page-title">Pending Approvals</h1>
-        <p class="page-sub">Review the changes requested by Makers. Approve to apply them, or reject with a reason.</p>
+        <div class="crumbs"><a asp-controller="Home" asp-action="Index">Dashboard</a> / Farm Approvals</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="check"></i></span>Farm Approvals</h1>
+        <p class="page-sub">Maker-checker workflow: review farm changes submitted by employees.</p>
     </div>
-    <div class="head-actions">
-        <a class="btn btn-outline-secondary" asp-action="MyRequests">My Requests</a>
-    </div>
+</div>
+
+<div class="mini-stats">
+    <div class="card mini"><span class="m-ic"><i data-ic="clock"></i></span><div><b>@ViewBag.PendingCount</b><small>Pending requests</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="check"></i></span><div><b>@ViewBag.ApprovedCount</b><small>Approved</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="x"></i></span><div><b>@ViewBag.RejectedCount</b><small>Rejected</small></div></div>
+    <div class="card mini"><span class="m-ic"><i data-ic="flag"></i></span><div><b>@(reviewedRequests.Count)</b><small>Reviewed</small></div></div>
 </div>
 
 @if (TempData["SuccessMessage"] != null)
@@ -25,38 +68,81 @@
 
 @if (Model.Count == 0)
 {
-    <div class="ac-empty">
-        <h5>No pending requests</h5>
-        <p>Everything has been reviewed.</p>
+    <div class="card approvals-empty">
+        <div class="empty">
+            <div class="e-ic"><i data-ic="check"></i></div>
+            <b>No pending farm requests</b>
+            <span>Every farm request has been reviewed.</span>
+        </div>
     </div>
 }
 else
 {
-    <table class="table table-striped align-middle">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Entity</th>
-                <th>Action</th>
-                <th>Requested by</th>
-                <th>Date</th>
-                <th class="text-end"></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.Id</td>
-                    <td>@item.EntityName</td>
-                    <td><span class="ac-badge pending">@item.ActionType</span></td>
-                    <td>@item.MakerUserName</td>
-                    <td>@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
-                    <td class="text-end">
-                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-outline-success btn-sm">Review</a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="approval-list">
+        @foreach (var item in Model)
+        {
+            var values = ParseValues(item.NewValuesJson);
+            if (values.Count == 0) values = ParseValues(item.OldValuesJson);
+            <article class="card approval-card">
+                <div class="approval-card-head">
+                    <div>
+                        <h3><i data-ic="farm"></i>@ActionLabel(item.ActionType) &middot; @FarmName(item)</h3>
+                        <small>Requested by @(item.MakerUserName ?? "Employee") &middot; @item.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy HH:mm")</small>
+                    </div>
+                    <span class="badge @ActionBadge(item.ActionType)">@item.ActionType</span>
+                </div>
+                <div class="det-list">
+                    <div class="det-item"><small>Farm name</small><div>@Field(values, "Name")</div></div>
+                    <div class="det-item"><small>Location</small><div>@Field(values, "Location")</div></div>
+                    <div class="det-item"><small>Area</small><div>@Field(values, "Area") feddan</div></div>
+                    <div class="det-item"><small>Owner</small><div>@Field(values, "Owner")</div></div>
+                </div>
+                <div class="approval-actions">
+                    <a data-modal class="btn btn-light" asp-action="Details" asp-route-id="@item.Id"><i data-ic="eye" class="ic sm"></i> Details</a>
+                    <form asp-action="Approve" asp-route-id="@item.Id" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-primary"><i data-ic="check" class="ic sm"></i> Approve</button>
+                    </form>
+                    <form asp-action="Reject" method="post" style="display:flex;gap:8px;align-items:center">
+                        <input type="hidden" name="RequestId" value="@item.Id" />
+                        <input type="text" name="RejectionReason" class="inp" style="height:42px;width:220px" placeholder="Rejection reason (optional)">
+                        <button type="submit" class="btn btn-danger"><i data-ic="x" class="ic sm"></i> Reject</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
 }
+
+<section class="card">
+    <div class="card-head"><h3><i data-ic="clock"></i> Reviewed Requests</h3></div>
+    <div class="card-body" style="padding:12px 0 0">
+        @if (reviewedRequests.Count == 0)
+        {
+            <p class="muted" style="padding:0 20px 20px">No farm requests have been reviewed yet.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="data">
+                    <thead><tr><th>Request</th><th>Action</th><th>Requested by</th><th>Reviewed by</th><th>Reviewed on</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    @foreach (var request in reviewedRequests)
+                    {
+                        <tr>
+                            <td data-label="Request"><b>#@request.Id</b> &middot; @FarmName(request)</td>
+                            <td data-label="Action">@request.ActionType</td>
+                            <td data-label="Requested by">@request.MakerUserName</td>
+                            <td data-label="Reviewed by">@request.CheckerUserName</td>
+                            <td data-label="Reviewed on">@request.ReviewedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td data-label="Status">
+                                <span class="badge @(request.Status == ApprovalStatus.Approved ? "b-green" : "b-red")">@request.Status</span>
+                            </td>
+                            <td class="td-act"><a data-modal class="act v" asp-action="Details" asp-route-id="@request.Id" title="View"><i data-ic="eye"></i></a></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>

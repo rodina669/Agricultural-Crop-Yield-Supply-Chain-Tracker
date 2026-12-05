@@ -42,9 +42,21 @@ namespace CropManagement.DAL.Repo.Impelementation
         {
             try
             {
-                var result = mang.Crops.Where(a => a.ID == Id).FirstOrDefault();
+                var result = mang.Crops
+                    .Include(c => c.CareOperations)
+                    .Include(c => c.HarvestRecords)
+                    .Where(a => a.ID == Id).FirstOrDefault();
                 if (result == null)
                     return (true, "Crop not found.");
+
+                var harvestIds = result.HarvestRecords?.Select(h => h.ID).ToList() ?? new List<int>();
+                if (harvestIds.Count > 0)
+                {
+                    var distributions = mang.Distributions.Where(d => harvestIds.Contains(d.HarvestRecordId)).ToList();
+                    if (distributions.Count > 0)
+                        mang.Distributions.RemoveRange(distributions);
+                }
+
                 mang.Crops.Remove(result);
                 mang.SaveChanges();
                 return (false, null);
@@ -84,8 +96,9 @@ namespace CropManagement.DAL.Repo.Impelementation
                     return (true, "Expected harvest date must be after the planting date.");
                 result.CropType = newcrop.CropType;
                 result.PlantingDate = newcrop.PlantingDate;
-                result.ExpectedHarvestDate=newcrop.ExpectedHarvestDate;
+                result.ExpectedHarvestDate = newcrop.ExpectedHarvestDate;
                 result.GrowthStage = newcrop.GrowthStage;
+                result.ImageName = newcrop.ImageName;
                 mang.SaveChanges();
                 return (false, null);
 
@@ -102,10 +115,10 @@ namespace CropManagement.DAL.Repo.Impelementation
         {
             try
             {
-                var result = mang.Crops.ToList();
+                var result = mang.Crops.Include(c => c.Farm).ToList();
 
                 if (result == null || result.Count == 0)
-                    return (true, "No farms found.", null);
+                    return (true, "No crops found.", null);
 
                 return (false, null, result);
             }

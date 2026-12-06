@@ -29,6 +29,15 @@ namespace CropManagement.PL.Controllers
             return View();
         }
 
+        // Friendly 404 / status pages (wired with UseStatusCodePagesWithReExecute in Program.cs)
+        [AllowAnonymous]
+        public IActionResult HttpStatus(int id)
+        {
+            Response.StatusCode = id;
+            ViewBag.Code = id;
+            return View();
+        }
+
         [Microsoft.AspNetCore.Authorization.AllowAnonymous]
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()

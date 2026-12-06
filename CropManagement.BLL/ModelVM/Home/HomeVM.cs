@@ -39,6 +39,8 @@ namespace CropManagement.BLL.ModelVM.Home
         public int DistributorCount { get; set; }
         public int DistributionCount { get; set; }
         public int PendingApprovals { get; set; }
+        public int TotalUsers { get; set; }
+        public int BlockedUsers { get; set; }
         public int PartnerTypes { get; set; }
         public decimal HarvestTotal { get; set; }
         public decimal TotalArea { get; set; }

@@ -383,3 +383,10 @@ td.td-crop { display: flex; align-items: center; gap: 0; }
 /* Traceability distribution card needs its own spacing inside the page stack */
 .trace-page .dist-card { margin-top: 18px; }
 .dist-card .empty { padding: 42px 20px; }
+
+
+/* Clickable mini stat cards (Dashboard) */
+a.card.mini { text-decoration: none; color: inherit; transition: transform .2s, box-shadow .2s; }
+a.card.mini b { color: var(--tx); text-decoration: none; }
+a.card.mini small { color: var(--muted); text-decoration: none; font-weight: 600; }
+a.card.mini:hover { transform: translateY(-2px); }

@@ -37,6 +37,9 @@
             <div class="qa">
                 <a class="btn btn-primary" asp-area="" asp-controller="Reports" asp-action="Index"><i data-ic="reports" class="ic sm"></i> Reports</a>
                 <a class="btn btn-ghost" asp-area="" asp-controller="Traceability" asp-action="Index"><i data-ic="trace" class="ic sm"></i> Trace a Product</a>
+                <form asp-area="Admin" asp-controller="Dashboard" asp-action="SendReport" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-ghost"><i data-ic="mail" class="ic sm"></i> Email me this report</button>
+                </form>
             </div>
         </div>
         <div class="glass">
@@ -83,6 +86,13 @@
         <small>Distributions</small>
         <span class="trend"><i data-ic="trend" class="ic sm"></i>@Model.DistributionCount records</span>
     </a>
+</div>
+
+<div class="mini-stats">
+    <a class="card mini" asp-area="Admin" asp-controller="Users" asp-action="Index"><span class="m-ic"><i data-ic="user"></i></span><div><b>@Model.TotalUsers</b><small>Total users</small></div></a>
+    <a class="card mini" asp-area="Admin" asp-controller="Users" asp-action="Index"><span class="m-ic"><i data-ic="check"></i></span><div><b>@(Model.TotalUsers - Model.BlockedUsers)</b><small>Active users</small></div></a>
+    <a class="card mini" asp-area="Admin" asp-controller="Users" asp-action="Index"><span class="m-ic"><i data-ic="x"></i></span><div><b>@Model.BlockedUsers</b><small>Blocked users</small></div></a>
+    <a class="card mini" asp-area="" asp-controller="Approvals" asp-action="Index"><span class="m-ic"><i data-ic="clock"></i></span><div><b>@Model.PendingApprovals</b><small>Pending approvals</small></div></a>
 </div>
 
 <div class="grid g-2 dash-top">

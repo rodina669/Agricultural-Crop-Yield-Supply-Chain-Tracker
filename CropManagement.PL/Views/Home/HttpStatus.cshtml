@@ -1,0 +1,19 @@
+@{
+    int code = ViewBag.Code is int c ? c : 404;
+    ViewData["Title"] = code == 404 ? "Page not found" : "Something went wrong";
+    string title = code == 404 ? "404 - Page not found" : $"Error {code}";
+    string text = code == 404
+        ? "The page you are looking for does not exist or was moved."
+        : "The request could not be completed. Please try again.";
+}
+
+<div class="card" style="max-width:640px;margin:40px auto">
+    <div class="empty">
+        <div class="e-ic"><i data-ic="alert"></i></div>
+        <b>@title</b>
+        <span>@text</span>
+        <p style="margin-top:18px">
+            <a class="btn btn-primary" asp-area="" asp-controller="Home" asp-action="Index"><i data-ic="home" class="ic sm"></i> Back to home</a>
+        </p>
+    </div>
+</div>

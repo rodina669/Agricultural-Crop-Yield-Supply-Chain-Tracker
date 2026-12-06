@@ -90,13 +90,3 @@ CropManagement/
 3. Open **Farm Approvals** → approve. The employee gets a live notification and an e-mail.
 4. The **Dashboard** refreshes by itself; block a user from **Users**; open **Reports**.
 5. Refresh the page → still signed in (cookie).
-
-## Team
-
-| Member | Area |
-|---|---|
-| Person 1 | Identity, roles, cookies, user management |
-| Person 2 | Maker-Checker, farms & crops |
-| Person 3 | SignalR, Gmail, care operations & harvest |
-| Person 4 | Distributors, distributions, traceability |
-| Person 5 | UI/UX, Admin Dashboard, integration, documentation |

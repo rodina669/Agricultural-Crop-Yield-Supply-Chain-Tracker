@@ -35,6 +35,9 @@
                 <input asp-for="Contact" class="inp" autocomplete="off">
                 <span asp-validation-for="Contact" class="text-danger"></span>
             </div>
+            <input type="hidden" asp-for="Latitude" />
+            <input type="hidden" asp-for="Longitude" />
+            <partial name="_MapPicker" />
             @{ ViewData["ImageGroup"] = "Distributor"; }
             <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Distributor"))" />
         </div>

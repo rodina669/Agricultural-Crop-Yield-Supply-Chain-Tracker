@@ -5,7 +5,9 @@
     var hour = DateTime.Now.Hour;
     var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     var userName = User.Identity?.Name ?? "Employee";
-    var firstName = userName.Contains('@') ? userName.Split('@')[0] : userName.Split(' ')[0];
+    var namePart = userName.Contains('@') ? userName.Split('@')[0] : userName.Split(' ')[0];
+    // "agrichain00+employee" -> "employee" (Gmail plus-address used for testing)
+    var firstName = namePart.Contains('+') ? namePart.Substring(namePart.IndexOf('+') + 1) : namePart;
     var today = DateTime.Now.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture);
 
     var actions = new (string Controller, string Label, string Icon, string Description)[]

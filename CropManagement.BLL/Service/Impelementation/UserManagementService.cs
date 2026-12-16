@@ -81,7 +81,9 @@ namespace CropManagement.BLL.Service.Impelementation
             await _emailService.SendAsync(
                 user.Email,
                 "Welcome to AgriChain",
-                $"Hello {user.FullName}, your account has been created with the role {vm.Role}.");
+                $"<p>Hello <b>{System.Net.WebUtility.HtmlEncode(user.FullName)}</b>,</p>" +
+                EmailTemplate.Callout($"Your account has been created with the role <b>{System.Net.WebUtility.HtmlEncode(vm.Role)}</b>.") +
+                "<p>You can now sign in to AgriChain with your email address.</p>");
             return (true, "");
         }
 
@@ -137,7 +139,9 @@ namespace CropManagement.BLL.Service.Impelementation
                 await _emailService.SendAsync(
                     user.Email ?? "",
                     "AgriChain account blocked",
-                    $"Hello {user.FullName}, your account has been blocked.");
+                    $"<p>Hello <b>{System.Net.WebUtility.HtmlEncode(user.FullName)}</b>,</p>" +
+                    EmailTemplate.Callout("Your account has been blocked by an administrator.", "#d64545") +
+                    "<p>If you think this is a mistake, please contact your administrator.</p>");
             }
             return result.Succeeded
                 ? (true, "")

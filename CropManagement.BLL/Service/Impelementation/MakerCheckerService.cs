@@ -232,7 +232,8 @@ namespace CropManagement.BLL.Service.Impelementation
                 try
                 {
                     await _emailService.SendAsync(user.Email!, $"AgriChain - {title}",
-                        $"<p>Hello {user.FullName},</p><p>{message}</p><p>- AgriChain</p>");
+                        $"<p>Hello <b>{System.Net.WebUtility.HtmlEncode(user.FullName)}</b>,</p>" +
+                        EmailTemplate.Callout(System.Net.WebUtility.HtmlEncode(message)));
                 }
                 catch (Exception ex)
                 {

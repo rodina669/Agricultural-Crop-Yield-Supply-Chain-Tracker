@@ -33,9 +33,14 @@ namespace CropManagement.BLL.Service.Impelementation
                 message.To.Add(MailboxAddress.Parse(to));
                 message.Subject = subject;
 
+                var heading = subject.StartsWith("AgriChain - ", StringComparison.OrdinalIgnoreCase)
+                    ? subject.Substring("AgriChain - ".Length)
+                    : subject;
+                var html = body.Contains(EmailTemplate.Marker) ? body : EmailTemplate.Wrap(heading, body);
+
                 var builder = new BodyBuilder
                 {
-                    HtmlBody = body
+                    HtmlBody = html
                 };
                 message.Body = builder.ToMessageBody();
 

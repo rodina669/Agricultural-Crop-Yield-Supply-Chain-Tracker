@@ -334,6 +334,7 @@
         if (window.acHydrateIcons) window.acHydrateIcons(body);
         initPaletteDots();
         initImagePickers(body);
+        if (window.initMapPickers) window.initMapPickers(body);
 
         const back = root.querySelector(".modal-back");
         const modal = root.querySelector(".modal");

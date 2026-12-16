@@ -23,6 +23,7 @@ namespace CropManagement.PL.Areas.Admin.Controllers
         private readonly UserManager<ApplicationUser> userManager;
         private readonly IEmailService emailService;
         private readonly EmailSettings emailSettings;
+        private readonly IInsightsService insights;
 
         public DashboardController(
             IDashboardService service,
@@ -31,7 +32,8 @@ namespace CropManagement.PL.Areas.Admin.Controllers
             CropManagementDbContext db,
             UserManager<ApplicationUser> userManager,
             IEmailService emailService,
-            IOptions<EmailSettings> emailOptions)
+            IOptions<EmailSettings> emailOptions,
+            IInsightsService insights)
         {
             this.service = service;
             this.homeService = homeService;
@@ -40,6 +42,7 @@ namespace CropManagement.PL.Areas.Admin.Controllers
             this.userManager = userManager;
             this.emailService = emailService;
             this.emailSettings = emailOptions.Value;
+            this.insights = insights;
         }
 
         public async Task<IActionResult> Index()
@@ -101,6 +104,8 @@ namespace CropManagement.PL.Areas.Admin.Controllers
                 .Where(h => h.IsDelete != true && h.HarvestDate >= monthStart)
                 .SumAsync(h => (decimal?)h.Quantity) ?? 0;
 
+            model.Insights = await insights.GetInsightsAsync();
+
             var uid = userManager.GetUserId(User);
             if (!string.IsNullOrEmpty(uid))
             {
@@ -120,6 +125,18 @@ namespace CropManagement.PL.Areas.Admin.Controllers
             }
 
             return View(model);
+        }
+
+        // "Check harvest alerts now" button on the dashboard (the background worker does the same every 6 hours)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> CheckAlerts()
+        {
+            var created = await insights.SendHarvestRemindersAsync();
+            TempData["Success"] = created > 0
+                ? $"{created} new harvest reminder(s) sent to the administrators."
+                : "No new harvest reminders (nothing is due, or today's reminders were already sent).";
+            return RedirectToAction(nameof(Index));
         }
 
         // "Email me this report" button on the dashboard
@@ -146,25 +163,22 @@ namespace CropManagement.PL.Areas.Admin.Controllers
             var blockedUsers = await userManager.Users
                 .CountAsync(u => u.LockoutEnd != null && u.LockoutEnd > DateTimeOffset.UtcNow);
 
-            string Row(string label, string value) =>
-                $"<tr><td style='padding:6px 14px;border:1px solid #ddd'>{WebUtility.HtmlEncode(label)}</td>" +
-                $"<td style='padding:6px 14px;border:1px solid #ddd'><b>{WebUtility.HtmlEncode(value)}</b></td></tr>";
-
             var body =
-                $"<h2>AgriChain - Summary report</h2><p>Generated {DateTime.Now:yyyy-MM-dd HH:mm}</p>" +
-                "<table style='border-collapse:collapse'>" +
-                Row("Farms", home.FarmCount.ToString()) +
-                Row("Total area (feddan)", home.TotalArea.ToString("N1")) +
-                Row("Crops", home.CropCount.ToString()) +
-                Row("Care operations", home.CareOperationCount.ToString()) +
-                Row("Harvest records", home.HarvestCount.ToString()) +
-                Row("Total harvest", home.HarvestTotal.ToString("N0")) +
-                Row("Distributors", home.DistributorCount.ToString()) +
-                Row("Distributions", home.DistributionCount.ToString()) +
-                Row("Pending farm approvals", pending.ToString()) +
-                Row("Users", totalUsers.ToString()) +
-                Row("Blocked users", blockedUsers.ToString()) +
-                "</table>";
+                $"<p>Generated {DateTime.Now:yyyy-MM-dd HH:mm}</p>" +
+                CropManagement.BLL.Service.Impelementation.EmailTemplate.Table(new (string, string)[]
+                {
+                    ("Farms", home.FarmCount.ToString()),
+                    ("Total area (feddan)", home.TotalArea.ToString("N1")),
+                    ("Crops", home.CropCount.ToString()),
+                    ("Care operations", home.CareOperationCount.ToString()),
+                    ("Harvest records", home.HarvestCount.ToString()),
+                    ("Total harvest", home.HarvestTotal.ToString("N0")),
+                    ("Distributors", home.DistributorCount.ToString()),
+                    ("Distributions", home.DistributionCount.ToString()),
+                    ("Pending farm approvals", pending.ToString()),
+                    ("Users", totalUsers.ToString()),
+                    ("Blocked users", blockedUsers.ToString())
+                });
 
             await emailService.SendAsync(admin.Email, "AgriChain - Summary report", body);
             TempData["Success"] = $"Report sent to {admin.Email}.";

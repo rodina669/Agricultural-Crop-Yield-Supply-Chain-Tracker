@@ -70,6 +70,8 @@ namespace CropManagement.DAL.Repo.Impelementation
                 result.Location = newfarm.Location;
                 result.Area = newfarm.Area;
                 result.ImageName = newfarm.ImageName;
+                result.Latitude = newfarm.Latitude;
+                result.Longitude = newfarm.Longitude;
                 crop.SaveChanges();
                 return (false, null);
             }

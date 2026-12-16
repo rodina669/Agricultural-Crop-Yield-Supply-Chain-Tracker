@@ -38,6 +38,19 @@
             <div class="det-item"><small>Farm ID</small><div>#@farmId</div></div>
         </div>
 
+@{ var inv = System.Globalization.CultureInfo.InvariantCulture; }
+<div class="det-item full" style="margin-top:12px">
+    <small>Location on map</small>
+    @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+    {
+        <div class="mp-view" data-map-view data-lat="@Model.Latitude.Value.ToString(inv)" data-lng="@Model.Longitude.Value.ToString(inv)" style="height:240px;border-radius:14px;margin-top:8px;z-index:0"></div>
+    }
+    else
+    {
+        <div style="color:var(--muted);margin-top:6px">No location set yet &ndash; use Edit to pick it on the map.</div>
+    }
+</div>
+
         @{ var crops = ViewBag.Crops as IEnumerable<dynamic> ?? Enumerable.Empty<dynamic>(); }
         <div class="rel">
             <h5><i data-ic="crop" class="ic sm"></i> Crops on this farm (@crops.Count())</h5>

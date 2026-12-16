@@ -1,0 +1,10 @@
+@* Location picker. The surrounding form must contain hidden inputs named Latitude and Longitude.
+   Leaflet and map-picker.js are loaded once from _Layout (so it also works inside the modal windows). *@
+<div class="fg full" data-map-picker>
+    <label>Location on map <span style="color:var(--muted);font-weight:500">(optional – click the map to set the point)</span></label>
+    <div class="mp-map" style="height:320px;border-radius:14px;border:1px solid var(--line, #e3e7f1);z-index:0"></div>
+    <div style="display:flex;gap:12px;align-items:center;margin-top:8px">
+        <small class="mp-coords" style="color:var(--muted)">No location selected</small>
+        <button type="button" class="btn btn-light btn-sm mp-clear">Clear</button>
+    </div>
+</div>

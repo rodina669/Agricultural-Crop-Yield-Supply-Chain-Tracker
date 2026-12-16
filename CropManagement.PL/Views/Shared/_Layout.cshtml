@@ -71,6 +71,7 @@
     <title>@ViewData["Title"] - AgriChain</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/reference-design.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="~/css/app-custom.css" asp-append-version="true" />
     <script>
         (function () {
@@ -135,6 +136,9 @@
             </a>
             <a class="@Active("Distributions")" asp-area="" asp-controller="Distributions" asp-action="Index" title="Distributions">
                 <i data-ic="truck"></i><span>Distributions</span><em class="count">@distributionCount</em>
+            </a>
+            <a class="@Active("Map")" asp-area="" asp-controller="Map" asp-action="Index" title="Map">
+                <i data-ic="pin"></i><span>Map</span>
             </a>
             @if (isAuth && !isAdmin)
             {
@@ -298,6 +302,8 @@
         : TempData["Error"] != null ? new { message = TempData["Error"]!.ToString(), type = "error" }
         : null));
 </script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="~/js/map-picker.js" asp-append-version="true"></script>
 <script src="~/js/ui.js" asp-append-version="true"></script>
 @if (isAuth)
 {

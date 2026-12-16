@@ -5,7 +5,9 @@
     var hour = DateTime.Now.Hour;
     var greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
     var userName = User.Identity?.Name ?? "Admin";
-    var firstName = userName.Contains('@') ? userName.Split('@')[0] : userName.Split(' ')[0];
+    var namePart = userName.Contains('@') ? userName.Split('@')[0] : userName.Split(' ')[0];
+    // "agrichain00+employee" -> "employee" (Gmail plus-address used for testing)
+    var firstName = namePart.Contains('+') ? namePart.Substring(namePart.IndexOf('+') + 1) : namePart;
     var today = DateTime.Now.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture);
     var inv = CultureInfo.InvariantCulture;
 
@@ -93,6 +95,110 @@
     <a class="card mini" asp-area="Admin" asp-controller="Users" asp-action="Index"><span class="m-ic"><i data-ic="check"></i></span><div><b>@(Model.TotalUsers - Model.BlockedUsers)</b><small>Active users</small></div></a>
     <a class="card mini" asp-area="Admin" asp-controller="Users" asp-action="Index"><span class="m-ic"><i data-ic="x"></i></span><div><b>@Model.BlockedUsers</b><small>Blocked users</small></div></a>
     <a class="card mini" asp-area="" asp-controller="Approvals" asp-action="Index"><span class="m-ic"><i data-ic="clock"></i></span><div><b>@Model.PendingApprovals</b><small>Pending approvals</small></div></a>
+</div>
+
+@{ var ins = Model.Insights; }
+<div class="grid g-3 insights">
+    <div class="card">
+        <div class="card-head">
+            <h3><i data-ic="calendar"></i>Harvest alerts</h3>
+            <form asp-area="Admin" asp-controller="Dashboard" asp-action="CheckAlerts" method="post" style="margin:0">
+                <button type="submit" class="btn btn-light btn-sm" title="Notify administrators now"><i data-ic="bell" class="ic sm"></i> Notify now</button>
+            </form>
+        </div>
+        <div class="card-body">
+            @if (ins.Alerts.Count == 0)
+            {
+                <p class="muted">No crops are due for harvest in the next 3 days.</p>
+            }
+            else
+            {
+                <div class="feed">
+                    @foreach (var a in ins.Alerts.Take(6))
+                    {
+                        <div class="feed-item">
+                            <span class="f-ic"><i data-ic="@(a.IsOverdue ? "alert" : "clock")" class="ic sm"></i></span>
+                            <div>
+                                <p><b>@a.CropName</b> &middot; @a.FarmName</p>
+                                <small>
+                                    <span class="badge @(a.IsOverdue ? "b-red" : "b-amber")">@(a.IsOverdue ? $"{-a.DaysLeft} day(s) overdue" : a.DaysLeft == 0 ? "today" : $"in {a.DaysLeft} day(s)")</span>
+                                    expected @a.ExpectedDate.ToString("MMM dd, yyyy")
+                                </small>
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (ins.Alerts.Count > 6)
+                {
+                    <small class="muted">+ @(ins.Alerts.Count - 6) more</small>
+                }
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h3><i data-ic="trend"></i>Expected production</h3>
+            <small class="muted">avg. past harvest &times; open crops</small>
+        </div>
+        <div class="card-body card-body-table">
+            @if (ins.Forecast.Count == 0)
+            {
+                <p class="muted" style="padding:0 18px">Not enough history yet (needs past harvests of a crop that still has open crops).</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="data">
+                        <thead><tr><th>Crop</th><th>Open</th><th>Avg harvest</th><th>Expected</th></tr></thead>
+                        <tbody>
+                            @foreach (var f in ins.Forecast.Take(6))
+                            {
+                                <tr>
+                                    <td data-label="Crop"><b>@f.CropName</b><br /><small class="muted">from @f.PastHarvests harvest(s)</small></td>
+                                    <td data-label="Open">@f.OpenCrops</td>
+                                    <td data-label="Avg harvest">@f.AvgPerHarvest.ToString("N1") @f.Unit</td>
+                                    <td data-label="Expected"><b>@f.ExpectedTotal.ToString("N1")</b> @f.Unit</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h3><i data-ic="shield"></i>Anomalies</h3>
+            <small class="muted">@ins.Anomalies.Count found</small>
+        </div>
+        <div class="card-body">
+            @if (ins.Anomalies.Count == 0)
+            {
+                <p class="muted">Everything looks consistent.</p>
+            }
+            else
+            {
+                <div class="feed">
+                    @foreach (var an in ins.Anomalies.Take(5))
+                    {
+                        <div class="feed-item">
+                            <span class="f-ic"><i data-ic="alert" class="ic sm"></i></span>
+                            <div>
+                                <p><b>@an.Title</b></p>
+                                <small><span class="badge @(an.Severity == "high" ? "b-red" : "b-amber")">@an.Severity</span> @an.Detail</small>
+                            </div>
+                        </div>
+                    }
+                </div>
+                @if (ins.Anomalies.Count > 5)
+                {
+                    <small class="muted">+ @(ins.Anomalies.Count - 5) more</small>
+                }
+            }
+        </div>
+    </div>
 </div>
 
 <div class="grid g-2 dash-top">

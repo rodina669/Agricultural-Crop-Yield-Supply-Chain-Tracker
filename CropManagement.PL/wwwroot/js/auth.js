@@ -42,8 +42,8 @@
             var admin = btn.dataset.demoUser === "admin";
             var email = document.getElementById("loginEmail");
             var password = document.getElementById("loginPassword");
-            if (email) email.value = admin ? "admin@agrichain.com" : "employee@agrichain.com";
-            if (password) password.value = admin ? "Admin@1234" : "Employee@1234";
+            if (email) email.value = btn.dataset.email || (admin ? "admin@agrichain.com" : "employee@agrichain.com");
+            if (password) password.value = btn.dataset.pass || (admin ? "Admin@1234" : "Employee@1234");
         });
     });
 })();

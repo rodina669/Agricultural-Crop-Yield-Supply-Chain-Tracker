@@ -24,7 +24,9 @@ namespace CropManagement.BLL.Service.Impelementation
                 Name = d.Name,
                 Type = d.Type,
                 Contact = d.Contact,
-                ImageName = d.ImageName
+                ImageName = d.ImageName,
+                Latitude = d.Latitude,
+                Longitude = d.Longitude
             }).ToList();
         }
 
@@ -32,7 +34,7 @@ namespace CropManagement.BLL.Service.Impelementation
         {
             var d = await _repo.GetByIdAsync(id);
             if (d == null) return null;
-            return new DistributorVM { Id = d.ID, Name = d.Name, Type = d.Type, Contact = d.Contact, ImageName = d.ImageName };
+            return new DistributorVM { Id = d.ID, Name = d.Name, Type = d.Type, Contact = d.Contact, ImageName = d.ImageName, Latitude = d.Latitude, Longitude = d.Longitude };
         }
 
         public async Task<DistributorDetailsVM?> GetDetailsAsync(int id)
@@ -47,6 +49,8 @@ namespace CropManagement.BLL.Service.Impelementation
                 Type = d.Type,
                 Contact = d.Contact,
                 ImageName = d.ImageName,
+                Latitude = d.Latitude,
+                Longitude = d.Longitude,
                 Distributions = (d.Distributions ?? new List<Distribution>())
                     .Select(x => new DistributionRowVM
                     {
@@ -68,7 +72,9 @@ namespace CropManagement.BLL.Service.Impelementation
                 Name = vm.Name,
                 Type = vm.Type!.Value,
                 Contact = vm.Contact,
-                ImageName = vm.ImageName
+                ImageName = vm.ImageName,
+                Latitude = vm.Latitude,
+                Longitude = vm.Longitude
             });
             return (true, null);
         }
@@ -85,6 +91,8 @@ namespace CropManagement.BLL.Service.Impelementation
             existing.Type = vm.Type!.Value;
             existing.Contact = vm.Contact;
             existing.ImageName = vm.ImageName;
+            existing.Latitude = vm.Latitude;
+            existing.Longitude = vm.Longitude;
             await _repo.SaveChangesAsync();
             return (true, null);
         }

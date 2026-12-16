@@ -28,6 +28,19 @@
                 <div class="det-item"><small>Name</small><div>@Model.Name</div></div>
                 <div class="det-item"><small>Type</small><div>@Model.Type</div></div>
                 <div class="det-item full"><small>Contact</small><div>@Model.Contact</div></div>
+                @{ var inv = System.Globalization.CultureInfo.InvariantCulture; }
+                <div class="det-item full" style="margin-top:12px">
+                    <small>Location on map</small>
+                    @if (Model.Latitude.HasValue && Model.Longitude.HasValue)
+                    {
+                        <div class="mp-view" data-map-view data-lat="@Model.Latitude.Value.ToString(inv)" data-lng="@Model.Longitude.Value.ToString(inv)" style="height:240px;border-radius:14px;margin-top:8px;z-index:0"></div>
+                    }
+                    else
+                    {
+                        <div style="color:var(--muted);margin-top:6px">No location set yet &ndash; use Edit to pick it on the map.</div>
+                    }
+                </div>
+
             </div>
         </div>
     </section>

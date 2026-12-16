@@ -15,7 +15,9 @@ namespace CropManagement.BLL.Service.Impelementation
                     return (true, "Choose a farm image from the available options.");
                 Farm farm = new Farm(farmVM.Name, farmVM.Location, farmVM.Area, farmVM.Owner)
                 {
-                    ImageName = farmVM.ImageName
+                    ImageName = farmVM.ImageName,
+                    Latitude = farmVM.Latitude,
+                    Longitude = farmVM.Longitude
                 };
                 var result = repo.Creat(farm);
                 return (result);
@@ -61,7 +63,9 @@ namespace CropManagement.BLL.Service.Impelementation
                     Location = result.Item3.Location,
                     Area = result.Item3.Area,
                     Owner = result.Item3.Owner,
-                    ImageName = result.Item3.ImageName
+                    ImageName = result.Item3.ImageName,
+                    Latitude = result.Item3.Latitude,
+                    Longitude = result.Item3.Longitude
                 };
 
                 return (false, null, farmVM);
@@ -85,7 +89,9 @@ namespace CropManagement.BLL.Service.Impelementation
 
                 Farm updatedFarm = new Farm(editFarm.Name, editFarm.Location, editFarm.Area, editFarm.Owner)
                 {
-                    ImageName = editFarm.ImageName
+                    ImageName = editFarm.ImageName,
+                    Latitude = editFarm.Latitude,
+                    Longitude = editFarm.Longitude
                 };
 
                 var result = repo.Edit(updatedFarm, Id);

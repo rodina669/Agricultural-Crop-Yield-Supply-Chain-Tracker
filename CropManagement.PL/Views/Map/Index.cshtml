@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "Map";
+}
+
+<div class="page-head">
+    <div>
+        <div class="crumbs">Overview / Map</div>
+        <h1 class="page-title"><span class="pt-ic"><i data-ic="pin"></i></span>Supply Chain Map</h1>
+        <p class="page-sub">Farms, distributors and the routes harvests travel between them.</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p style="margin:0 0 12px;display:flex;gap:22px;flex-wrap:wrap;font-weight:600">
+            <span><span style="color:#198754">&#9679;</span> Farms</span>
+            <span><span style="color:#0d6efd">&#9679;</span> Distributors</span>
+            <span><span style="color:#fd7e14">&#9644;</span> Distributions (by road)</span>
+        </p>
+        <div id="map" style="height:560px;border-radius:14px;z-index:0"></div>
+        <p id="mapEmpty" style="display:none;margin:12px 0 0;color:var(--muted)">
+            No locations yet. Open a farm or distributor, click <b>Edit</b>, and pick its place on the map.
+        </p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var map = L.map('map').setView([30.8, 31.0], 7);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        function esc(t) {
+            return String(t).replace(/[&<>"']/g, function (c) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+            });
+        }
+
+        function dot(color) {
+            return L.divIcon({
+                className: '',
+                html: '<div style="background:' + color + ';width:18px;height:18px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 4px rgba(0,0,0,.5)"></div>',
+                iconSize: [18, 18], iconAnchor: [9, 9]
+            });
+        }
+
+        fetch('@Url.Action("GetMarkers", "Map")')
+            .then(function (r) { return r.json(); })
+            .then(function (items) {
+                var bounds = [];
+                items.forEach(function (m) {
+                    var color = m.kind === 'farm' ? '#198754' : '#0d6efd';
+                    L.marker([m.lat, m.lng], { icon: dot(color), zIndexOffset: m.kind === 'farm' ? 1000 : 0 })
+                        .addTo(map)
+                        .bindPopup('<strong>' + esc(m.name) + '</strong><br/>' + m.details);
+                    bounds.push([m.lat, m.lng]);
+                });
+                if (bounds.length) { map.fitBounds(bounds, { padding: [40, 40] }); }
+                else { document.getElementById('mapEmpty').style.display = 'block'; }
+            });
+
+        // Fallback: straight dashed line if the routing service is unreachable
+        function drawStraight(l, weight) {
+            L.polyline([[l.fromLat, l.fromLng], [l.toLat, l.toLng]], {
+                color: '#fd7e14', weight: weight, opacity: 0.7, dashArray: '6 6'
+            }).addTo(map).bindPopup(l.label);
+        }
+
+        fetch('@Url.Action("GetLines", "Map")')
+            .then(function (r) { return r.json(); })
+            .then(function (lines) {
+                lines.forEach(function (l) {
+                    var weight = Math.min(8, Math.max(2, l.quantity / 1000));
+                    // OSRM expects lng,lat (the opposite of Leaflet)
+                    var url = 'https://router.project-osrm.org/route/v1/driving/' +
+                        l.fromLng + ',' + l.fromLat + ';' + l.toLng + ',' + l.toLat +
+                        '?overview=full&geometries=geojson';
+                    fetch(url)
+                        .then(function (r) { return r.json(); })
+                        .then(function (data) {
+                            if (data.routes && data.routes.length) {
+                                var coords = data.routes[0].geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+                                var km = (data.routes[0].distance / 1000).toFixed(1);
+                                L.polyline(coords, { color: '#fd7e14', weight: weight, opacity: 0.8 })
+                                    .addTo(map).bindPopup(l.label + '<br/>Distance: ' + km + ' km');
+                            } else { drawStraight(l, weight); }
+                        })
+                        .catch(function () { drawStraight(l, weight); });
+                });
+            });
+    </script>
+}

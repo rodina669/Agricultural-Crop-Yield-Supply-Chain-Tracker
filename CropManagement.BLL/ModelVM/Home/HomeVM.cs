@@ -45,6 +45,7 @@ namespace CropManagement.BLL.ModelVM.Home
         public decimal HarvestTotal { get; set; }
         public decimal TotalArea { get; set; }
         public decimal HarvestThisMonth { get; set; }
+        public CropManagement.BLL.ModelVM.Insights.InsightsVM Insights { get; set; } = new();
         public List<RecentFarmVM> RecentFarms { get; set; } = new();
         public List<RecentHarvestVM> RecentHarvests { get; set; } = new();
         public List<ActivityVM> RecentActivities { get; set; } = new();

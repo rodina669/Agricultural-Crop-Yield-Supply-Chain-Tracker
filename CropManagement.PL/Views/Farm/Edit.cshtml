@@ -45,6 +45,9 @@
                 <input asp-for="Owner" class="inp" autocomplete="off">
                 <span asp-validation-for="Owner" class="text-danger"></span>
             </div>
+            <input type="hidden" asp-for="Latitude" />
+            <input type="hidden" asp-for="Longitude" />
+            <partial name="_MapPicker" />
             @{ ViewData["ImageGroup"] = "Farm"; }
             <partial name="_ImagePicker" model="@(Model?.ImageName ?? RecordImageCatalog.Default("Farm"))" />
         </div>

@@ -1,4 +1,9 @@
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
 @{
+    var adminEmail = Config["IdentitySeed:Admin:Email"] ?? "admin@agrichain.com";
+    var adminPass = Config["IdentitySeed:Admin:Password"] ?? "Admin@1234";
+    var empEmail = Config["IdentitySeed:Employee:Email"] ?? "employee@agrichain.com";
+    var empPass = Config["IdentitySeed:Employee:Password"] ?? "Employee@1234";
     ViewData["Title"] = "Sign In";
     Layout = "_AuthLayout";
 }
@@ -8,8 +13,8 @@
         <h1 class="title" id="loginTitle">Welcome Back!</h1>
         <p class="subtitle">Sign in to your AgriChain account</p>
         <div class="demo-chip" aria-label="Demo accounts">
-          <div class="demo-account"><span>Admin: <b>admin@agrichain.com</b> <b>Admin@1234</b></span><button type="button" data-demo-user="admin">Use</button></div>
-          <div class="demo-account"><span>Employee: <b>employee@agrichain.com</b> <b>Employee@1234</b></span><button type="button" data-demo-user="employee">Use</button></div>
+          <div class="demo-account"><span>Admin: <b>@adminEmail</b> <b>@adminPass</b></span><button type="button" data-demo-user="admin" data-email="@adminEmail" data-pass="@adminPass">Use</button></div>
+          <div class="demo-account"><span>Employee: <b>@empEmail</b> <b>@empPass</b></span><button type="button" data-demo-user="employee" data-email="@empEmail" data-pass="@empPass">Use</button></div>
         </div>
                 <form asp-action="Login" asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
           <div asp-validation-summary="All" class="auth-alert"></div>

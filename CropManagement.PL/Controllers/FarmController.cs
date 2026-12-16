@@ -170,7 +170,9 @@ namespace CropManagement.PL.Controllers
                 Location = result.Item3.Location,
                 Area = result.Item3.Area,
                 Owner = result.Item3.Owner,
-                ImageName = result.Item3.ImageName
+                ImageName = result.Item3.ImageName,
+                Latitude = result.Item3.Latitude,
+                Longitude = result.Item3.Longitude
             };
 
             ViewBag.FarmId = id;
@@ -196,7 +198,9 @@ namespace CropManagement.PL.Controllers
             var hasFarmDataChanges = oldFarm.Name != editFarm.Name
                 || oldFarm.Location != editFarm.Location
                 || oldFarm.Area != editFarm.Area
-                || oldFarm.Owner != editFarm.Owner;
+                || oldFarm.Owner != editFarm.Owner
+                || oldFarm.Latitude != editFarm.Latitude
+                || oldFarm.Longitude != editFarm.Longitude;
 
             if (!hasFarmDataChanges)
             {
@@ -241,7 +245,9 @@ namespace CropManagement.PL.Controllers
                     Location = oldFarm.Location,
                     Area = oldFarm.Area,
                     Owner = oldFarm.Owner,
-                    ImageName = editFarm.ImageName
+                    ImageName = editFarm.ImageName,
+                    Latitude = oldFarm.Latitude,
+                    Longitude = oldFarm.Longitude
                 };
                 var imageResult = _farmService.Edit(imageOnlyUpdate, id);
                 if (imageResult.Item1 == true)

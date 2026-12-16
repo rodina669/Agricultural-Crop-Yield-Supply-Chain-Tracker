@@ -17,6 +17,8 @@ namespace CropManagement.BLL.ModelVM
         public DistributorType Type { get; set; }
         public string Contact { get; set; } = string.Empty;
         public string ImageName { get; set; } = "market.jpg";
+        public decimal? Latitude { get; set; }
+        public decimal? Longitude { get; set; }
         public List<DistributionRowVM> Distributions { get; set; } = new();
     }
 }

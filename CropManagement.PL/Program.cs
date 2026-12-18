@@ -16,7 +16,6 @@ using CropManagement.PL.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews(options =>
 {
     options.Filters.Add(new AuthorizeFilter());
@@ -87,7 +86,7 @@ builder.Services.AddScoped<INotificationService, SignalRNotificationService>();
 builder.Services.AddScoped<IUserManagementService, UserManagementService>();
 
 var app = builder.Build();
-//-------------------------------------------------------
+
 using (var scope = app.Services.CreateScope())
 {
     var context = scope.ServiceProvider.GetRequiredService<CropManagementDbContext>();
@@ -95,12 +94,11 @@ using (var scope = app.Services.CreateScope())
     SeedData.Initialize(context);
     await IdentitySeed.InitializeAsync(scope.ServiceProvider);
 }
-//--------------------------------------------------------
-// Configure the HTTP request pipeline.
+
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+
     app.UseHsts();
 }
 app.UseStatusCodePagesWithReExecute("/Home/HttpStatus/{0}");

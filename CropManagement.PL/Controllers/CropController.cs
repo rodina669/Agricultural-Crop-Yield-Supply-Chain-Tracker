@@ -227,7 +227,6 @@ namespace CropManagement.PL.Controllers
             return RedirectToAction("Index");
         }
 
-        // Fills the Farm dropdown in the Create form
         private void LoadFarmsDropdown()
         {
             var farms = _farmService.GetAll();

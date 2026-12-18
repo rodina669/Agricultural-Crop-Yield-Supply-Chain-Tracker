@@ -29,7 +29,6 @@ namespace CropManagement.PL.Controllers
             return View();
         }
 
-        // Friendly 404 / status pages (wired with UseStatusCodePagesWithReExecute in Program.cs)
         [AllowAnonymous]
         public IActionResult HttpStatus(int id)
         {

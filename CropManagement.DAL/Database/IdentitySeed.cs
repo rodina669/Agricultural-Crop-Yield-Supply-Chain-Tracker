@@ -19,7 +19,6 @@ namespace CropManagement.DAL.Database
                 (Role: "Admin", Section: "IdentitySeed:Admin"),
                 (Role: "Employee", Section: "IdentitySeed:Employee")
             };
-            // The seeded admin's confirmation flag marks the one-time legacy-account cleanup.
             var cleanLegacyAccounts = false;
             ApplicationUser? adminUserForCleanup = null;
             var seededUserIds = new HashSet<string>(StringComparer.Ordinal);

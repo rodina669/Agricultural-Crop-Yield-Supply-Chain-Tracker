@@ -30,7 +30,6 @@ namespace CropManagement.PL.Services
             }
             catch (Exception ex)
             {
-                // A failed live push must never break the request that triggered it.
                 Console.WriteLine($"[SignalR] push failed: {ex.Message}");
             }
         }

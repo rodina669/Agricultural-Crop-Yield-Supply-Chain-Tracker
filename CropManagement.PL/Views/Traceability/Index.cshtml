@@ -44,7 +44,13 @@ else
         <div class="trace-hero">
             <img src="~/images/demo/@Model.FarmImageName" alt="Farm field">
             <div>
-                <span class="badge b-green">Trace complete</span>
+                @{
+                    var traceDelivered = Model.Distributors.Count > 0 && Model.Remaining <= 0;
+                    var traceStarted = Model.Distributors.Count > 0;
+                    var traceBadgeClass = traceDelivered ? "b-green" : (traceStarted ? "b-amber" : "b-gray");
+                    var traceBadgeText = traceDelivered ? "Fully distributed" : (traceStarted ? "Partially distributed" : "Not distributed yet");
+                }
+                <span class="badge @traceBadgeClass">@traceBadgeText</span>
                 <h2>@Model.CropName from @Model.FarmName</h2>
                 <p class="muted" style="margin:0">Harvested @Model.HarvestQuantity.ToString("N2") @Model.Unit on @Model.HarvestDate.ToString("MMMM dd, yyyy").</p>
                 <div class="trace-facts">
@@ -61,8 +67,8 @@ else
             <div class="step done"><span class="s-dot"><i data-ic="crop" class="ic sm"></i></span><span><b>Planting</b><small>@Model.PlantingDate.ToString("yyyy-MM-dd")</small></span></div>
             <div class="step done"><span class="s-dot"><i data-ic="care" class="ic sm"></i></span><span><b>Care Operations</b><small>@Model.CareOperationCount recorded</small></span></div>
             <div class="step done"><span class="s-dot"><i data-ic="harvest" class="ic sm"></i></span><span><b>Harvest</b><small>@Model.HarvestDate.ToString("yyyy-MM-dd")</small></span></div>
-            <div class="step done"><span class="s-dot"><i data-ic="truck" class="ic sm"></i></span><span><b>Distribution</b><small>@Model.Distributors.Count deliveries</small></span></div>
-            <div class="step done"><span class="s-dot"><i data-ic="check" class="ic sm"></i></span><span><b>Delivered</b><small>@Model.Remaining.ToString("N2") @Model.Unit left</small></span></div>
+            <div class="step @(traceStarted ? "done" : "pending")"><span class="s-dot"><i data-ic="truck" class="ic sm"></i></span><span><b>Distribution</b><small>@Model.Distributors.Count deliveries</small></span></div>
+            <div class="step @(traceDelivered ? "done" : "pending")"><span class="s-dot"><i data-ic="check" class="ic sm"></i></span><span><b>@(traceDelivered ? "Delivered" : "Awaiting delivery")</b><small>@Model.Remaining.ToString("N2") @Model.Unit left</small></span></div>
         </div>
     </div>
 

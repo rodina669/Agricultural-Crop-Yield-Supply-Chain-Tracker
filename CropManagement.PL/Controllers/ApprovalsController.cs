@@ -32,7 +32,6 @@ namespace CropManagement.PL.Controllers
             return View(pendingRequests);
         }
 
-        // Employee screen: my own requests and their status
         [Authorize(Roles = "Employee")]
         public async Task<IActionResult> MyRequests()
         {

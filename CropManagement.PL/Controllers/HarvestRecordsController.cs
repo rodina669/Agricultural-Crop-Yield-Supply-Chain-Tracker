@@ -26,7 +26,6 @@ namespace CropManagement.PL.Controllers
             this.notifications = notifications;
         }
 
-        // 1. صفحة عرض كل سجلات الحصاد (Index)
         private const int PageSize = 8;
 
         public IActionResult Index(string? q, int page = 1)
@@ -65,7 +64,6 @@ namespace CropManagement.PL.Controllers
             return View(ordered.Skip((page - 1) * PageSize).Take(PageSize).ToList());
         }
 
-        // 2. صفحة تفاصيل سجل حصاد واحد (Details)
         [HttpGet]
         public IActionResult ExportCsv(string? q)
         {
@@ -107,7 +105,6 @@ namespace CropManagement.PL.Controllers
             return View(result.Item3);
         }
 
-        // 3. صفحة إضافة سجل حصاد جديد (Create - Get)
         [HttpGet]
         public IActionResult Create()
         {
@@ -115,7 +112,6 @@ namespace CropManagement.PL.Controllers
             return View();
         }
 
-        // حفظ سجل الحصاد الجديد (Create - Post)
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateHarvestRecordVM recordVM)
         {
@@ -139,7 +135,6 @@ namespace CropManagement.PL.Controllers
             return RedirectToAction("Index");
         }
 
-        // 4. صفحة تعديل سجل حصاد (Edit - Get)
         [HttpGet]
         public IActionResult Edit(int id)
         {
@@ -162,7 +157,6 @@ namespace CropManagement.PL.Controllers
             return View(editVM);
         }
 
-        // حفظ التعديلات (Edit - Post)
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(EditHarvestRecordVM editRecord, int id)
         {
@@ -196,7 +190,6 @@ namespace CropManagement.PL.Controllers
             return RedirectToAction("Index");
         }
 
-        // 5. صفحة تأكيد الحذف (Delete - Get)
         [HttpGet]
         public IActionResult Delete(int id)
         {
@@ -208,7 +201,6 @@ namespace CropManagement.PL.Controllers
             return View(result.Item3);
         }
 
-        // تنفيذ الحذف الفعلي (Delete - Post)
         [HttpPost, ActionName("Delete"), ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
@@ -225,7 +217,6 @@ namespace CropManagement.PL.Controllers
             return RedirectToAction("Index");
         }
 
-        // دالة مساعدة لتحميل قائمة المحاصيل في Dropdown
         private void LoadCropsDropdown(int? includeCropId = null)
         {
             var crops = context.Crops

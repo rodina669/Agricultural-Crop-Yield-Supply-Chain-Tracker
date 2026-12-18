@@ -56,7 +56,6 @@ namespace CropManagement.PL.Areas.Admin.Controllers
             model.DistributionByDistributor = charts.DistributionByDistributor;
             model.CropsByStage = charts.CropsByStage;
 
-            // Harvest quantities are stored in kilograms; present the dashboard in tons.
             var units = await db.HarvestRecords
                 .Where(h => h.IsDelete != true)
                 .Select(h => h.Unit)
@@ -127,7 +126,6 @@ namespace CropManagement.PL.Areas.Admin.Controllers
             return View(model);
         }
 
-        // "Check harvest alerts now" button on the dashboard (the background worker does the same every 6 hours)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CheckAlerts()
@@ -139,7 +137,6 @@ namespace CropManagement.PL.Areas.Admin.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // "Email me this report" button on the dashboard
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendReport()
